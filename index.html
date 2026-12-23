@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE CRAFT TABLE! — สั่งกลับบ้าน</title>
+  <link rel="icon" type="image/gif" href="breakfast.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --bg: #e2e8f0;
+      --panel: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --line: #06c755;
+      --ok: #059669;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background: var(--panel);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 0;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSoft { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes sheen { 0% { transform: translateX(-130%) skewX(-18deg); } 60%, 100% { transform: translateX(240%) skewX(-18deg); } }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(15, 23, 42, 0.25); } 70% { box-shadow: 0 0 0 10px rgba(15, 23, 42, 0); } 100% { box-shadow: 0 0 0 0 rgba(15, 23, 42, 0); } }
+    @keyframes alertDotPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); } 50% { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } }
+    @keyframes steamRise { 0% { transform: translateY(4px); opacity: 0.2; } 50% { opacity: 0.95; } 100% { transform: translateY(-7px); opacity: 0; } }
+    @keyframes brewTilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+    @keyframes clockTick { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes readyPop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+    .app-shell {
+      width: 100%;
+      max-width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      background: var(--panel);
+      border: none;
+      border-radius: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr;
+      box-shadow: none;
+      animation: cardIn 0.35s ease both;
+    }
+
+    .sidebar { background: var(--card); border-bottom: 2px solid var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .brand-box { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-bottom: 14px; border-bottom: 1.5px solid var(--border); }
+    .brand-logo { max-width: 224px; max-height: 156px; width: auto; height: auto; object-fit: contain; display: block; cursor: pointer; user-select: none; animation: floatSoft 3.8s ease-in-out infinite; }
+    .ticker-pill {
+      position: relative; overflow: hidden; width: 100%;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-size: 11.5px; font-weight: 800; padding: 7px 12px;
+      border-radius: 999px; background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #fff; border: 1.5px solid var(--ink); cursor: pointer;
+    }
+    .ticker-pill::after {
+      content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: rgba(255, 255, 255, 0.18); animation: sheen 4s infinite;
+    }
+    .channel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); animation: pulseRing 2s infinite; flex-shrink: 0; }
+
+    .mode-switch { display: grid; grid-template-columns: auto minmax(0, 1.35fr) auto; gap: 5px; }
+    .mode-btn {
+      position: relative; padding: 9px 7px; border-radius: 10px;
+      border: 1.5px solid var(--ink); background: var(--card); color: var(--ink);
+      font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+      white-space: nowrap; transition: all 0.16s ease;
+    }
+    .mode-btn.active { background: var(--ink); color: #fff; }
+    .alert-dot {
+      position: absolute; top: -5px; right: -4px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #ef4444; border: 2px solid #fff;
+      display: none; animation: alertDotPulse 1.3s infinite;
+    }
+    .alert-dot.show { display: block; }
+
+    .cat-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .cat-list.hidden-mode { display: none; }
+    .cat-btn { background: var(--card); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 10px; padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: transform 0.15s ease; }
+    .cat-btn:hover { transform: translateX(2px); }
+    .cat-btn.active { background: var(--ink); color: #fff; }
+
+    .main-area { display: flex; flex-direction: column; min-width: 0; }
+    .banner {
+      position: relative; height: 185px; background: #0f172a;
+      overflow: hidden; border-bottom: 2px solid var(--ink);
+    }
+    .banner img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center;
+      opacity: 0.92; display: block;
+    }
+    .banner-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+      padding: 14px 20px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0.05) 100%);
+      color: #fff; pointer-events: none;
+    }
+    .banner-title { font-size: clamp(19px, 2.6vw, 26px); font-weight: 800; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); }
+    .banner-sub { font-size: 12px; color: #f8fafc; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+    .banner-badge { background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 11px; font-weight: 800; border: 1.5px solid var(--ink); }
+
+    .content-pad { padding: 16px 16px 96px; }
+    .section { display: none; }
+    .section.active { display: block; animation: cardIn 0.25s ease both; }
+
+    .order-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .menu-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+    .menu-card:hover { transform: translateY(-3px); border-color: var(--ink); box-shadow: 0 12px 24px rgba(15,23,42,0.1); }
+    .menu-card.hidden-cat { display: none; }
+    .menu-thumb-wrap { position: relative; cursor: zoom-in; }
+    .menu-thumb { width: 100%; height: 168px; object-fit: cover; background: #f1f5f9; border-bottom: 1px solid var(--border); display: block; filter: contrast(1.06) saturate(1.08); }
+    .menu-zoom-tag { position: absolute; right: 8px; bottom: 8px; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .menu-body { padding: 12px 13px 6px; }
+    .menu-name { font-size: 15px; font-weight: 800; }
+    .menu-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .menu-foot { display: flex; justify-content: space-between; align-items: center; padding: 8px 13px 13px; gap: 6px; }
+    .menu-price { font-size: 16px; font-weight: 800; }
+
+    .qty-box { display: flex; align-items: center; gap: 5px; }
+    .qty-btn { width: 32px; height: 32px; border-radius: 9px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); font-size: 16px; font-weight: 700; cursor: pointer; }
+    .qty-btn.plus { background: var(--ink); color: #fff; }
+    .qty-val { min-width: 20px; text-align: center; font-weight: 800; font-size: 14px; }
+
+    .quote-card { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 16px; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08); }
+    .quote-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px dashed var(--border); padding-bottom: 10px; margin-bottom: 10px; }
+    .quote-items { display: flex; flex-direction: column; gap: 6px; font-size: 13px; max-height: 210px; overflow-y: auto; }
+    .quote-row { display: flex; justify-content: space-between; gap: 8px; }
+    .quote-totals { border-top: 1.5px solid var(--ink); margin-top: 12px; padding-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .quote-deposit { display: flex; justify-content: space-between; align-items: baseline; background: #f1f5f9; border: 1.5px solid var(--ink); border-radius: 12px; padding: 10px 12px; margin-top: 4px; font-weight: 800; }
+    .quote-deposit strong { font-size: 20px; }
+
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink-soft); margin: 10px 0 4px; }
+    .input, .select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--panel); font: inherit; font-size: 14px; outline: none; }
+    .input:focus, .select:focus { border-color: var(--ink); background: #fff; }
+
+    .btn-primary, .btn-line, .btn-dark, .btn-soft, .btn-paid, .btn-danger, .btn-reward {
+      position: relative; overflow: hidden; border: 1.5px solid var(--ink);
+      border-radius: 11px; padding: 10px 12px; font: inherit; font-size: 13px;
+      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; text-decoration: none; transition: transform 0.14s ease;
+    }
+    .btn-primary:disabled, .btn-dark:disabled, .btn-soft:disabled, .btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { width: 100%; background: var(--ink); color: #fff; }
+    .btn-primary::after { content: ""; position: absolute; top: 0; left: 0; width: 45%; height: 100%; background: rgba(255, 255, 255, 0.22); animation: sheen 3.2s infinite; }
+    .btn-dark { width: 100%; background: #fff; color: var(--ink); }
+    .btn-line { width: 100%; background: var(--line); color: #fff; margin-top: 8px; }
+    .btn-soft { background: var(--panel); color: var(--ink); }
+    .btn-soft.active-status { background: var(--ink); color: #fff; }
+    .btn-danger { background: #fef2f2; color: #991b1b; border-color: #dc2626; }
+    .btn-reward { background: #059669; color: #fff; border-color: #065f46; }
+    .btn-alarm-on { background: #fee2e2; color: #991b1b; border-color: #dc2626; animation: pulseRing 1.4s infinite; }
+    .btn-paid { width: 100%; background: #ecfdf5; color: #065f46; border-color: var(--ok); }
+    .btn-paid.is-paid { background: var(--ok); color: #fff; }
+
+    .status-banner { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 16px; border: 1.5px solid var(--ink); background: var(--panel); margin-top: 10px; }
+    .status-visual-box { width: 74px; height: 74px; border-radius: 16px; border: 2px solid var(--ink); background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .status-visual-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .status-visual-box svg { width: 62px; height: 62px; }
+    .anim-steam { animation: steamRise 1.6s ease-in-out infinite; }
+    .anim-brew { transform-origin: 48px 34px; animation: brewTilt 1.3s ease-in-out infinite; }
+    .anim-clock { transform-origin: 50px 44px; animation: clockTick 6s linear infinite; }
+    .anim-ready { animation: readyPop 1.4s ease-in-out infinite; }
+
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--ink); background: #fff; }
+    .status-badge.scheduled { background: #fef3c7; }
+    .status-badge.preparing { background: #dbeafe; }
+    .status-badge.ready { background: #d1fae5; }
+    .status-badge.done { background: var(--ink); color: #fff; }
+    .deposit-badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--warn); background: #fffbeb; color: #92400e; }
+    .deposit-badge.paid { border-color: var(--ok); background: #d1fae5; color: #065f46; }
+    .new-pill { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #ef4444; color: #fff; }
+
+    .order-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-top: 14px; }
+    .order-item-card { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .order-item-card.unpaid-alert { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16); }
+    .grab-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+
+    .merchant-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--border); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .kpi-box { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 14px; padding: 12px; }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .menu-manager-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+    @media (min-width: 900px) { .menu-manager-grid { grid-template-columns: 1fr 1.3fr; } }
+    .menu-admin-list { display: flex; flex-direction: column; gap: 10px; }
+    .menu-admin-row { display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1.5px solid var(--ink); border-radius: 14px; padding: 10px; }
+    .menu-admin-row img { width: 68px; height: 68px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+    .lock-notice { background: #fef2f2; border: 1.5px dashed #dc2626; color: #991b1b; border-radius: 14px; padding: 18px; margin-top: 14px; text-align: center; font-weight: 700; }
+
+    .report-table-wrap { overflow-x: auto; margin-top: 12px; border: 1.5px solid var(--ink); border-radius: 14px; background: #fff; }
+    table.report-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.report-table th, table.report-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.report-table th { background: #f1f5f9; font-weight: 800; }
+
+    .qr-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; background: var(--panel); border: 1.5px solid var(--ink); border-radius: 14px; margin-top: 12px; }
+    .summary-pre { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; white-space: pre-line; margin-top: 10px; }
+
+    .stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0; }
+    .stamp { aspect-ratio: 1; border-radius: 50%; border: 2px dashed #94a3b8; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--muted); background: var(--panel); }
+    .stamp.filled { background: var(--ink); border: 2px solid var(--ink); color: #fff; }
+
+    .reward-banner {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: #ecfdf5; border: 2px solid var(--ok); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .reward-banner.show { display: flex; }
+
+    .coupon-box { margin-top: 16px; border-top: 1.5px dashed var(--border); padding-top: 14px; }
+    .coupon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+    .coupon-card {
+      border: 2px dashed var(--ink); border-radius: 14px; padding: 12px;
+      background: #fffbeb; display: flex; flex-direction: column; gap: 6px;
+    }
+    .coupon-card.used { background: #f1f5f9; border-style: solid; opacity: 0.72; }
+    .coupon-code { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
+
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-top: 2px solid var(--ink); padding: 10px 16px; }
+    .cart-bar-inner { max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -90px); background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 160; transition: transform 0.25s ease; }
+    .toast.show { transform: translate(-50%, 0); }
+
+    .lightbox { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
+    .lightbox.open { display: flex; }
+    .lightbox-card { max-width: 520px; width: 100%; background: #fff; border: 2.5px solid var(--ink); border-radius: 20px; padding: 14px; text-align: center; }
+    .lightbox-card img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; }
+
+    @media (min-width: 820px) {
+      body { padding: 0; }
+      .app-shell { grid-template-columns: 256px 1fr; }
+      .sidebar { border-bottom: none; border-right: 2px solid var(--ink); padding: 20px 16px; }
+      .cat-list { flex-direction: column; overflow-x: visible; }
+      .cat-btn { text-align: left; }
+      .banner { height: 215px; }
+    }
+    @media (min-width: 1040px) {
+      body { padding: 0; }
+      .content-pad { padding: 20px 24px 36px; }
+      .order-layout { grid-template-columns: 1.42fr 1fr; }
+      .quote-sticky { position: sticky; top: 16px; }
+      .cart-bar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast">แจ้งเตือน</div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-card" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="">
+      <div style="margin-top:10px;font-weight:800;" id="lightbox-title"></div>
+      <div style="font-size:12px;color:var(--muted);" id="lightbox-desc"></div>
+      <button type="button" class="btn-primary" style="margin-top:12px;" onclick="closeLightbox()">ปิด</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-box">
+        <img id="brand-logo" class="brand-logo" src="logo.png" alt="THE CRAFT TABLE! Logo"
+             onclick="tapBrandLogo()" onerror="this.replaceWith(createLogoSvg())">
+        <button type="button" class="ticker-pill" id="ticker-pill" onclick="cycleTicker()">
+          <span class="channel-dot"></span>
+          <span id="ticker-text">เปิดรับจองคิว • มัดจำ 30%</span>
+        </button>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" onclick="switchMode('order', this)">เมนู &amp; จอง</button>
+        <button type="button" class="mode-btn" id="track-mode-btn" onclick="switchMode('track', this)">
+          สถานะออเดอร์
+          <span id="track-alert-dot" class="alert-dot"></span>
+        </button>
+        <button type="button" class="mode-btn" onclick="switchMode('loyalty', this)">แต้ม QR</button>
+      </div>
+
+      <div id="cat-list" class="cat-list"></div>
+    </aside>
+
+    <div class="main-area">
+      <div class="banner">
+        <img id="banner-img" src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=85" alt="THE CRAFT TABLE Banner">
+        <div class="banner-overlay">
+          <div>
+            <div class="banner-title" id="banner-title">ALL MENU</div>
+            <div class="banner-sub" id="banner-sub">สั่งกลับบ้าน • จองล่วงหน้า • ใบเสนอราคา &amp; มัดจำ</div>
+          </div>
+          <span class="banner-badge" id="deposit-rate-badge">มัดจำ 30%</span>
+        </div>
+      </div>
+
+      <div class="content-pad">
+        <!-- 1. เมนู & จอง -->
+        <section id="mode-order" class="section active">
+          <div class="order-layout">
+            <div id="menu-grid" class="menu-grid"></div>
+            <div class="quote-card quote-sticky" id="quote-panel">
+              <div class="quote-head">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:var(--muted);">QUOTATION &amp; DEPOSIT</div>
+                  <h3 style="font-size:16px;font-weight:800;">ใบเสนอราคา &amp; จองเวลารับ</h3>
+                </div>
+                <span id="quote-no" style="font-size:12px;font-weight:800;background:#f1f5f9;padding:4px 10px;border-radius:999px;border:1px solid var(--ink);">QT-DRAFT</span>
+              </div>
+              <div id="quote-items" class="quote-items">
+                <div style="color:var(--muted);text-align:center;padding:18px 0;">ยังไม่ได้เลือกเมนู</div>
+              </div>
+              <div class="quote-totals">
+                <div class="quote-row"><span>ยอดรวมค่าสินค้า</span><strong id="q-subtotal">0 ฿</strong></div>
+                <div class="quote-deposit">
+                  <span>ยอดมัดจำ (<span id="q-rate-label">30%</span>)</span>
+                  <strong id="q-deposit">0 ฿</strong>
+                </div>
+                <div class="quote-row" style="color:var(--muted);font-size:12px;">
+                  <span>ยอดคงเหลือ ณ วันรับของ</span><span id="q-balance">0 ฿</span>
+                </div>
+              </div>
+              <label class="form-label">ชื่อ / ชื่อเล่นลูกค้า</label>
+              <input type="text" id="cust-name" class="input" placeholder="เช่น คุณอ้อ">
+              <label class="form-label">เบอร์โทร (สะสมแต้มอัตโนมัติ)</label>
+              <input type="tel" id="cust-phone" class="input" placeholder="08X-XXX-XXXX">
+              <label class="form-label">วัน-เวลารับของ (จองล่วงหน้าได้เป็นชั่วโมง/วัน/เดือน)</label>
+              <input type="datetime-local" id="pickup-datetime" class="input">
+              <label class="form-label">โค้ดคูปองแลกรางวัล (ถ้ามี)</label>
+              <div style="display:flex;gap:6px;">
+                <input type="text" id="coupon-input" class="input" placeholder="เช่น CRAFT-FREE-A1B2">
+                <button type="button" class="btn-soft" style="white-space:nowrap;" onclick="applyCouponCode()">ใช้โค้ด</button>
+              </div>
+              <div id="coupon-applied-note" style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;"></div>
+              <button type="button" class="btn-primary" style="margin-top:14px;" onclick="createQuoteAndOrder()">
+                ออกใบเสนอราคา &amp; ยืนยันจองคิว
+              </button>
+              <div id="quote-output" style="display:none;">
+                <div class="qr-wrap">
+                  <div id="promptpay-qr"></div>
+                  <div style="font-size:11px;color:var(--muted);">สแกน PromptPay ชำระมัดจำตามยอดที่แสดง</div>
+                </div>
+                <div id="quote-summary" class="summary-pre"></div>
+                <a id="line-btn" href="#" target="_blank" class="btn-line">ส่งใบเสนอราคา + สลิปเข้า LINE ร้าน →</a>
+                <button type="button" class="btn-dark" style="margin-top:8px;" onclick="copyQuote()">คัดลอกใบเสนอราคา</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. สถานะออเดอร์ -->
+        <section id="mode-track" class="section">
+          <div class="quote-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <h3 style="font-size:16px;font-weight:800;">ติดตามสถานะออเดอร์ของฉัน</h3>
+                <p style="font-size:12px;color:var(--muted);">กรอกเลขคิวหรือเบอร์โทรของตัวเองเพื่อตรวจสถานะ (ไม่แสดงออเดอร์ของลูกค้าท่านอื่น)</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-soft" id="customer-sound-btn" onclick="toggleCustomerSound()">เสียงลูกค้า: เปิด</button>
+                <button type="button" class="btn-soft" onclick="syncAndRenderOrders(true)">รีเฟรชสถานะ</button>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <input type="text" id="track-query" class="input" style="flex:1;min-width:210px;" placeholder="กรอกเลขคิว QT-XXXXXX หรือเบอร์โทร">
+              <button type="button" class="btn-primary" style="width:auto;padding:0 20px;" onclick="lookupMyOrder()">ค้นหาคิวของฉัน</button>
+            </div>
+            <div id="customer-orders-list" class="order-list-grid"></div>
+          </div>
+        </section>
+
+        <!-- 3. แต้ม QR + แลกคูปอง + ช่องเก็บคูปอง -->
+        <section id="mode-loyalty" class="section">
+          <div class="quote-card">
+            <h3 style="font-size:16px;font-weight:800;">บัตรสะสมแต้ม QR</h3>
+            <p style="font-size:12px;color:var(--muted);margin-top:2px;">กรอกเบอร์โทร (ระบบเติม 0 นำหน้าให้ครบ 10 หลักอัตโนมัติ) เพื่อดูแสตมป์และคูปอง</p>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <input type="tel" id="member-phone" class="input" placeholder="0957233722">
+              <button type="button" class="btn-primary" style="width:auto;padding:0 20px;" onclick="checkPoints()">เช็ก</button>
+            </div>
+
+            <div id="member-card" style="display:none;margin-top:14px;">
+              <div id="reward-complete-banner" class="reward-banner">
+                <div>
+                  <div style="font-size:15px;font-weight:800;color:#065f46;">สะสมแต้มครบแล้ว</div>
+                  <div style="font-size:12px;color:#047857;">กดแลกรางวัลเพื่อรับคูปองแลกสินค้าและรีเซ็ตแต้มใหม่</div>
+                </div>
+                <button type="button" class="btn-reward" onclick="redeemRewardCoupon()">แลกรางวัล (รับคูปอง)</button>
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong id="m-title">เบอร์ 0XXXXXXXXX</strong>
+                <span style="font-weight:800;" id="m-points-text">0 / 10 แต้ม</span>
+              </div>
+              <div id="stamps-grid" class="stamps"></div>
+              <div class="qr-wrap"><div id="member-qr"></div></div>
+            </div>
+
+            <div class="coupon-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <h4 style="font-size:15px;font-weight:800;">ช่องเก็บคูปองแลกรางวัลของฉัน</h4>
+                <span style="font-size:12px;color:var(--muted);" id="coupon-count-label">0 ใบ</span>
+              </div>
+              <div id="coupon-list" class="coupon-grid">
+                <div style="color:var(--muted);font-size:13px;">ยังไม่มีคูปอง — สะสมครบ 10 แต้มแล้วกดแลกรางวัล</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ฝั่งแม่ค้า -->
+        <section id="mode-merchant" class="section">
+          <div class="quote-card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+              <div>
+                <h3 style="font-size:16px;font-weight:800;">
+                  หน้าจอแม่ค้า — ตรวจมัดจำ, คิว &amp; เมนู
+                  <span id="new-order-badge" class="new-pill" style="display:none;">รอมัดจำ 0</span>
+                </h3>
+                <p style="font-size:12px;color:var(--muted);">เสียงเตือนจะดังซ้ำจนกว่าจะกดยืนยันรับมัดจำ • ออเดอร์ที่ "รับของแล้ว" จะย้ายไปเก็บในรีพอร์ต</p>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button type="button" class="btn-soft" onclick="testMerchantAlarm()">เทสเสียงแม่ค้า</button>
+                <button type="button" class="btn-soft" id="sound-toggle-btn" onclick="toggleMerchantSound()">เสียงแม่ค้า: เปิด</button>
+                <button type="button" class="btn-soft" id="alarm-snooze-btn" onclick="toggleMerchantAlarmSnooze()">ปิดเสียงเตือนชั่วคราว</button>
+                <input type="password" id="merchant-pin" class="input" style="width:120px;" placeholder="PIN ร้าน">
+                <button type="button" class="btn-soft" id="merchant-lock-btn" onclick="verifyMerchantPin()">ปลดล็อก</button>
+              </div>
+            </div>
+
+            <div class="merchant-toolbar">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-soft active-status" id="tab-active-orders" onclick="switchMerchantTab('active')">คิวกำลังทำ</button>
+                <button type="button" class="btn-soft" id="tab-completed-report" onclick="switchMerchantTab('report')">รีพอร์ตออเดอร์เสร็จแล้ว</button>
+                <button type="button" class="btn-soft" id="tab-menu-admin" onclick="switchMerchantTab('menu')">จัดการเมนู</button>
+              </div>
+              <button type="button" class="btn-dark" style="width:auto;" onclick="exportCompletedCsv()">ดาวน์โหลดรีพอร์ต CSV</button>
+            </div>
+
+            <div id="merchant-active-wrap">
+              <div id="merchant-orders-list" class="order-list-grid"></div>
+            </div>
+
+            <div id="merchant-report-wrap" style="display:none;">
+              <div class="kpi-grid">
+                <div class="kpi-box"><div class="kpi-label">บิลเสร็จแล้ว</div><div class="kpi-val" id="kpi-count">0</div></div>
+                <div class="kpi-box"><div class="kpi-label">ยอดขายรวม</div><div class="kpi-val" id="kpi-subtotal">0 ฿</div></div>
+                <div class="kpi-box"><div class="kpi-label">รับมัดจำแล้ว</div><div class="kpi-val" id="kpi-deposit">0 ฿</div></div>
+                <div class="kpi-box"><div class="kpi-label">ยอดคงเหลือรับแล้ว</div><div class="kpi-val" id="kpi-balance">0 ฿</div></div>
+              </div>
+              <div class="report-table-wrap">
+                <table class="report-table">
+                  <thead>
+                    <tr>
+                      <th>เลขคิว</th>
+                      <th>ลูกค้า</th>
+                      <th>รายการ</th>
+                      <th>เวลารับ</th>
+                      <th>มัดจำ</th>
+                      <th>ยอดรวม</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="merchant-menu-wrap" style="display:none;">
+              <div id="merchant-menu-locked" class="lock-notice">
+                โหมดจัดการเมนูถูกล็อกอยู่ — กรุณากรอก PIN ร้านค้าด้านบนแล้วกด "ปลดล็อก" ก่อนเพิ่ม ลบ หรือพักขายเมนู
+              </div>
+              <div id="merchant-menu-unlocked" class="menu-manager-grid" style="display:none;">
+                <form class="quote-card" onsubmit="addMenuItem(event)">
+                  <h4 style="font-size:15px;font-weight:800;margin-bottom:6px;">เพิ่มเมนูใหม่</h4>
+                  <label class="form-label">ชื่อเมนู</label>
+                  <input type="text" id="new-menu-name" class="input" required placeholder="เช่น ชาไทยคราฟต์นมสด">
+                  <label class="form-label">ราคา (บาท)</label>
+                  <input type="number" id="new-menu-price" class="input" min="1" required placeholder="60">
+                  <label class="form-label">หมวดหมู่</label>
+                  <select id="new-menu-cat" class="select">
+                    <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+                    <option value="ขนม">ขนม</option>
+                    <option value="เซตจัดเลี้ยง">เซตจัดเลี้ยง</option>
+                  </select>
+                  <label class="form-label">คำอธิบาย</label>
+                  <input type="text" id="new-menu-desc" class="input" placeholder="เช่น หอมใบชาใต้ เข้มข้นกำลังดี">
+                  <label class="form-label">ลิงก์รูปภาพ (URL)</label>
+                  <input type="url" id="new-menu-img-url" class="input" placeholder="https://...">
+                  <label class="form-label">หรืออัปโหลดรูปจากเครื่อง</label>
+                  <input type="file" id="new-menu-img-file" class="input" accept="image/*">
+                  <button type="submit" class="btn-primary" style="margin-top:12px;">+ เพิ่มลงรายการเมนู</button>
+                  <button type="button" class="btn-dark" style="margin-top:8px;" onclick="resetDefaultMenu()">รีเซ็ตกลับเมนูเริ่มต้น</button>
+                </form>
+
+                <div>
+                  <h4 style="font-size:15px;font-weight:800;margin-bottom:8px;">รายการเมนูทั้งหมด (ลบ / ซ่อนได้)</h4>
+                  <div id="menu-admin-list" class="menu-admin-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="cart-bar" id="cart-bar">
+    <div class="cart-bar-inner">
+      <div>
+        <div style="font-size:12px;color:var(--muted);" id="cart-count">ยังไม่ได้เลือกเมนู</div>
+        <div style="font-size:16px;font-weight:800;" id="cart-total">ยอดรวม 0 ฿ • มัดจำ 0 ฿</div>
+      </div>
+      <button type="button" class="btn-primary" style="width:auto;padding:10px 20px;" onclick="scrollToQuote()">
+        ดูใบเสนอราคา →
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      shopName: "THE CRAFT TABLE!",
+      logoUrl: "logo.png",
+      bannerUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1600&q=85",
+      tagline: "สั่งกลับบ้าน • จองล่วงหน้า • ใบเสนอราคา & มัดจำ",
+      promptPayId: "0947838849",
+      depositRate: 0.3,
+      lineOaId: "@646cqstt",
+      apiUrl: "https://script.google.com/macros/s/AKfycbyzHcZgpzSuTP_blpuE4jSbVOSN4KfFD-eL33VCG6TSfFm6PmKnVirXMqi1Gcb5-0fd/exec",
+      pointsGoal: 10,
+      rewardLabel: "ฟรีเครื่องดื่ม/ขนม 1 ชิ้น",
+      merchantPin: "006628",
+      statusGifs: { SCHEDULED: "wait.gif", PREPARING: "brew.gif", READY: "ready.gif", COMPLETED: "done.gif" },
+      categories: ["ทั้งหมด", "เครื่องดื่ม", "ขนม", "เซตจัดเลี้ยง"],
+      defaultMenu: [
+        { id: "m1", cat: "เครื่องดื่ม", name: "เฉาก๊วยนมสดซิกเนเจอร์", desc: "นุ่มหนึบ หวานกำลังดี", price: 50, active: true, img: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=700&q=80" },
+        { id: "m2", cat: "เครื่องดื่ม", name: "ชาเขียวส้ม คราฟต์-ชิลล์", desc: "หอมชา ตัดเปรี้ยวสดชื่น", price: 65, active: true, img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=700&q=80" },
+        { id: "m3", cat: "ขนม", name: "ครัวซองต์เนยสด", desc: "อบใหม่ทุกเช้า", price: 45, active: true, img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=700&q=80" },
+        { id: "m4", cat: "เซตจัดเลี้ยง", name: "เซตประชุม/ออฟฟิศ (10 ชุด)", desc: "เครื่องดื่ม + ขนม พร้อมกล่อง", price: 950, active: true, img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80" }
+      ]
+    };
+
+    const ORDERS_KEY = "craft_table_orders_v1";
+    const MEMBERS_KEY = "craft_table_members_v1";
+    const COUPONS_KEY = "craft_table_coupons_v1";
+    const MY_CODES_KEY = "craft_table_my_codes_v1";
+    const CUST_SNAP_KEY = "craft_table_cust_snap_v1";
+    const MENU_KEY = "craft_table_menu_v1";
+
+    const TICKER_MESSAGES = [
+      "เปิดรับจองคิว • มัดจำ 30%",
+      "ครบ 10 แต้ม แลกคูปองฟรี!",
+      "ยืนยันมัดจำไว ทำสดใหม่ทุกบิล"
+    ];
+
+    const cart = {};
+    let activeCat = "ทั้งหมด";
+    let lastQuoteText = "";
+    let appliedCoupon = "";
+    let merchantUnlocked = false;
+    let merchantTab = "active";
+    let merchantSoundEnabled = true;
+    let merchantAlarmSnoozed = false;
+    let customerSoundEnabled = true;
+    let merchantAlarmTimer = null;
+    let audioCtxInstance = null;
+    let audioUnlocked = false;
+    let logoTapCount = 0;
+    let logoTapTimer = null;
+    let tickerIdx = 0;
+    let currentMemberPhone = "";
+    let hasTrackAlert = false;
+
+    const STATUS_META = {
+      SCHEDULED: { label: "รอดำเนินการ (จองล่วงหน้า)", cls: "scheduled", icon: "waiting" },
+      PREPARING: { label: "กำลังเตรียมสินค้า", cls: "preparing", icon: "brewing" },
+      READY: { label: "เตรียมเสร็จแล้ว", cls: "ready", icon: "ready" },
+      COMPLETED: { label: "รับของแล้ว", cls: "done", icon: "done" }
+    };
+
+    function normalizePhoneWithZero(raw) {
+      const digits = String(raw || "").replace(/[^0-9]/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) return digits.slice(0, 10);
+      return ("0" + digits).slice(0, 10);
+    }
+    function stripLeadingZero(raw) {
+      return String(raw || "").replace(/[^0-9]/g, "").replace(/^0+/, "");
+    }
+
+    function cycleTicker() {
+      tickerIdx = (tickerIdx + 1) % TICKER_MESSAGES.length;
+      document.getElementById("ticker-text").textContent = TICKER_MESSAGES[tickerIdx];
+    }
+    setInterval(cycleTicker, 4200);
+
+    function setTrackAlert(show) {
+      const isMerchantMode = document.getElementById("mode-merchant").classList.contains("active");
+      hasTrackAlert = isMerchantMode ? false : Boolean(show);
+      const dot = document.getElementById("track-alert-dot");
+      if (dot) dot.classList.toggle("show", hasTrackAlert);
+    }
+
+    function getMenuItems() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MENU_KEY) || "null");
+        if (Array.isArray(raw) && raw.length) return raw;
+      } catch {}
+      return CONFIG.defaultMenu.slice();
+    }
+    function saveMenuItems(list) { localStorage.setItem(MENU_KEY, JSON.stringify(list)); }
+
+    function openLightbox(img, title, desc) {
+      document.getElementById("lightbox-img").src = img;
+      document.getElementById("lightbox-title").textContent = title;
+      document.getElementById("lightbox-desc").textContent = desc || "";
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+
+    function getAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtxInstance) audioCtxInstance = new AudioCtx();
+      if (audioCtxInstance.state === "suspended") audioCtxInstance.resume().catch(() => {});
+      return audioCtxInstance;
+    }
+    function unlockAudioOnGesture() {
+      audioUnlocked = true;
+      getAudioCtx();
+      updateMerchantAlarmLoop(getOrders());
+    }
+    document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+
+    function playMerchantUrgentSound(force = false) {
+      if (!force && (!merchantSoundEnabled || merchantAlarmSnoozed || !audioUnlocked)) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.ratio.value = 6;
+        comp.connect(ctx.destination);
+        const now = ctx.currentTime;
+        const pattern = [
+          { f1: 1046.5, f2: 1567.98, t: 0.00, d: 0.22 },
+          { f1: 1046.5, f2: 1567.98, t: 0.28, d: 0.22 },
+          { f1: 1318.5, f2: 1975.53, t: 0.58, d: 0.34 }
+        ];
+        pattern.forEach(p => {
+          [p.f1, p.f2].forEach(freq => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + p.t);
+            gain.gain.setValueAtTime(0.001, now + p.t);
+            gain.gain.exponentialRampToValueAtTime(0.28, now + p.t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.t + p.d);
+            osc.connect(gain);
+            gain.connect(comp);
+            osc.start(now + p.t);
+            osc.stop(now + p.t + p.d + 0.03);
+          });
+        });
+      } catch {}
+    }
+    function testMerchantAlarm() { audioUnlocked = true; playMerchantUrgentSound(true); showToast("กำลังทดสอบเสียงเตือนแม่ค้า"); }
+
+    function playCustomerChime(type = "status") {
+      if (!customerSoundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = type === "deposit" ? [523.25, 659.25, 783.99] : [659.25, 587.33, 880];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.15);
+          gain.gain.setValueAtTime(0.001, now + i * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.15 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.15 + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.15);
+          osc.stop(now + i * 0.15 + 0.45);
+        });
+      } catch {}
+    }
+
+    function getUnpaidPendingOrders(orders) { return orders.filter(o => !o.depositPaid && computeEffectiveStatus(o) !== "COMPLETED"); }
+    function updateMerchantAlarmLoop(orders) {
+      const unpaid = getUnpaidPendingOrders(orders);
+      const badge = document.getElementById("new-order-badge");
+      const snoozeBtn = document.getElementById("alarm-snooze-btn");
+      if (unpaid.length > 0) { badge.style.display = "inline-block"; badge.textContent = `รอมัดจำ ${unpaid.length}`; }
+      else { badge.style.display = "none"; merchantAlarmSnoozed = false; }
+      if (snoozeBtn) {
+        snoozeBtn.textContent = merchantAlarmSnoozed ? "เปิดเสียงเตือนอีกครั้ง" : "ปิดเสียงเตือนชั่วคราว";
+        snoozeBtn.classList.toggle("btn-alarm-on", unpaid.length > 0 && !merchantAlarmSnoozed);
+      }
+      const shouldRing = merchantUnlocked && merchantSoundEnabled && !merchantAlarmSnoozed && unpaid.length > 0;
+      if (shouldRing && !merchantAlarmTimer) {
+        playMerchantUrgentSound();
+        merchantAlarmTimer = setInterval(() => {
+          const latestUnpaid = getUnpaidPendingOrders(getOrders());
+          if (!merchantUnlocked || !merchantSoundEnabled || merchantAlarmSnoozed || latestUnpaid.length === 0) { stopMerchantAlarmLoop(); return; }
+          playMerchantUrgentSound();
+        }, 2000);
+      } else if (!shouldRing && merchantAlarmTimer) stopMerchantAlarmLoop();
+    }
+    function stopMerchantAlarmLoop() { if (merchantAlarmTimer) { clearInterval(merchantAlarmTimer); merchantAlarmTimer = null; } }
+    function toggleMerchantSound() { audioUnlocked = true; merchantSoundEnabled = !merchantSoundEnabled; document.getElementById("sound-toggle-btn").textContent = `เสียงแม่ค้า: ${merchantSoundEnabled ? "เปิด" : "ปิด"}`; updateMerchantAlarmLoop(getOrders()); }
+    function toggleMerchantAlarmSnooze() { audioUnlocked = true; merchantAlarmSnoozed = !merchantAlarmSnoozed; showToast(merchantAlarmSnoozed ? "ปิดเสียงเตือนชั่วคราวแล้ว" : "เปิดเสียงเตือนรอมัดจำอีกครั้ง"); updateMerchantAlarmLoop(getOrders()); }
+    function toggleCustomerSound() { audioUnlocked = true; customerSoundEnabled = !customerSoundEnabled; document.getElementById("customer-sound-btn").textContent = `เสียงลูกค้า: ${customerSoundEnabled ? "เปิด" : "ปิด"}`; if (customerSoundEnabled) playCustomerChime("status"); }
+
+    function notifyCustomerStatusChanges(orders) {
+      if (document.getElementById("mode-merchant").classList.contains("active")) {
+        setTrackAlert(false);
+        return;
+      }
+      const myCodes = new Set(getMyCodes());
+      if (!myCodes.size) return;
+      let prevSnap = {};
+      try { prevSnap = JSON.parse(localStorage.getItem(CUST_SNAP_KEY) || "{}"); } catch { prevSnap = {}; }
+
+      let triggered = false, soundKind = "status", noticeText = "";
+      orders.forEach(o => {
+        if (!myCodes.has(o.code)) return;
+        const eff = computeEffectiveStatus(o);
+        const paid = Boolean(o.depositPaid);
+        const prev = prevSnap[o.code];
+        if (prev) {
+          if (!prev.depositPaid && paid) { triggered = true; soundKind = "deposit"; noticeText = `ร้านยืนยันรับมัดจำคิว ${o.code} แล้ว`; }
+          else if (prev.status !== eff) { triggered = true; soundKind = "status"; noticeText = `คิว ${o.code}: ${STATUS_META[eff]?.label || eff}`; }
+        }
+        prevSnap[o.code] = { status: eff, depositPaid: paid };
+      });
+      localStorage.setItem(CUST_SNAP_KEY, JSON.stringify(prevSnap));
+      if (triggered) {
+        if (!document.getElementById("mode-track").classList.contains("active")) setTrackAlert(true);
+        playCustomerChime(soundKind);
+        showToast(noticeText);
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(CONFIG.shopName, { body: noticeText });
+        }
+      }
+    }
+
+    function getMyCodes() { try { return JSON.parse(localStorage.getItem(MY_CODES_KEY) || "[]"); } catch { return []; } }
+    function rememberMyCode(code) {
+      const list = getMyCodes();
+      if (!list.includes(code)) { list.unshift(code); localStorage.setItem(MY_CODES_KEY, JSON.stringify(list.slice(0, 30))); }
+    }
+
+    function getStatusVisualHtml(statusKey, iconType) {
+      const gifUrl = CONFIG.statusGifs && CONFIG.statusGifs[statusKey];
+      if (gifUrl) return `<img src="${gifUrl}" alt="${STATUS_META[statusKey].label}">`;
+      if (iconType === "waiting") return `<svg viewBox="0 0 72 72" fill="none" stroke="#0f172a" stroke-width="2.6"><circle cx="24" cy="20" r="7" fill="#f1f5f9"/><path d="M12 56v-7a11 11 0 0 1 11-11h6"/><circle cx="50" cy="44" r="14" fill="#fef3c7"/><g class="anim-clock"><path d="M50 37v7l5 3"/></g></svg>`;
+      if (iconType === "brewing") return `<svg viewBox="0 0 72 72" fill="none" stroke="#0f172a" stroke-width="2.6"><circle cx="21" cy="21" r="6.5" fill="#f1f5f9"/><path d="M10 56v-7a10 10 0 0 1 10-10h5"/><g class="anim-steam"><path d="M44 13c-2 3 2 5 0 8"/><path d="M53 11c-2 3 2 5 0 8"/></g><g class="anim-brew"><path d="M38 28h19l-2.5 23h-14L38 28Z" fill="#0f172a" fill-opacity="0.12"/><path d="M57 33h5a4 4 0 0 1 0 8h-5"/></g><path d="M34 58h28"/></svg>`;
+      if (iconType === "ready") return `<svg viewBox="0 0 72 72" fill="none" stroke="#0f172a" stroke-width="2.6"><g class="anim-ready"><circle cx="36" cy="17" r="3" fill="#0f172a"/><path d="M36 20v5"/><path d="M17 48a19 19 0 0 1 38 0" fill="#d1fae5"/></g><rect x="11" y="48" width="50" height="7" rx="3.5" fill="#0f172a"/></svg>`;
+      return `<svg viewBox="0 0 72 72" fill="none" stroke="#0f172a" stroke-width="3"><circle cx="36" cy="36" r="23" fill="#0f172a"/><path d="m24 37 8 8 16-18" stroke="#ffffff"/></svg>`;
+    }
+
+    function tapBrandLogo() {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
+      if (logoTapCount >= 5) { logoTapCount = 0; openMerchantMode(); }
+    }
+    function openMerchantMode() {
+      audioUnlocked = true;
+      setTrackAlert(false);
+      if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      ["order", "track", "loyalty", "merchant"].forEach(id => document.getElementById("mode-" + id).classList.toggle("active", id === "merchant"));
+      document.getElementById("cat-list").classList.add("hidden-mode");
+      document.getElementById("cart-bar").style.display = "none";
+      document.getElementById("banner-title").textContent = "MERCHANT POS";
+      updateMerchantLockUI();
+      renderMenuAdminList();
+      syncAndRenderOrders(true);
+    }
+    function createLogoSvg() {
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "background:#0f172a;color:#fff;padding:12px 16px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;user-select:none;";
+      wrap.textContent = CONFIG.shopName;
+      wrap.onclick = tapBrandLogo;
+      return wrap;
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function switchMode(mode, btn) {
+      audioUnlocked = true;
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      ["order", "track", "loyalty", "merchant"].forEach(id => document.getElementById("mode-" + id).classList.toggle("active", id === mode));
+      document.getElementById("cat-list").classList.toggle("hidden-mode", mode !== "order");
+      document.getElementById("cart-bar").style.display = mode === "order" ? "block" : "none";
+      if (mode === "track" || mode === "merchant") setTrackAlert(false);
+      const titles = { order: activeCat.toUpperCase(), track: "TRACK STATUS", loyalty: "LOYALTY QR", merchant: "MERCHANT POS" };
+      document.getElementById("banner-title").textContent = titles[mode] || "THE CRAFT TABLE!";
+      if (mode === "track" || mode === "merchant") syncAndRenderOrders(true);
+    }
+
+    function switchMerchantTab(tab) {
+      merchantTab = tab;
+      document.getElementById("tab-active-orders").classList.toggle("active-status", tab === "active");
+      document.getElementById("tab-completed-report").classList.toggle("active-status", tab === "report");
+      document.getElementById("tab-menu-admin").classList.toggle("active-status", tab === "menu");
+      document.getElementById("merchant-active-wrap").style.display = tab === "active" ? "block" : "none";
+      document.getElementById("merchant-report-wrap").style.display = tab === "report" ? "block" : "none";
+      document.getElementById("merchant-menu-wrap").style.display = tab === "menu" ? "block" : "none";
+      updateMerchantLockUI();
+      if (tab === "menu") renderMenuAdminList();
+      else renderMerchantViews(getOrders());
+    }
+
+    function updateMerchantLockUI() {
+      const lockBtn = document.getElementById("merchant-lock-btn");
+      const lockedBox = document.getElementById("merchant-menu-locked");
+      const unlockedBox = document.getElementById("merchant-menu-unlocked");
+      if (lockBtn) lockBtn.textContent = merchantUnlocked ? "ล็อกหน้าจอ" : "ปลดล็อก";
+      if (lockedBox) lockedBox.style.display = merchantUnlocked ? "none" : "block";
+      if (unlockedBox) unlockedBox.style.display = merchantUnlocked ? "grid" : "none";
+    }
+
+    function requireMerchantAuth() {
+      const pinInput = document.getElementById("merchant-pin");
+      const typedPin = pinInput ? pinInput.value.trim() : "";
+      if (!merchantUnlocked || typedPin !== CONFIG.merchantPin) {
+        merchantUnlocked = false;
+        updateMerchantLockUI();
+        renderMenuAdminList();
+        showToast("กรุณากรอก PIN ร้านค้าให้ถูกต้องก่อนจัดการเมนู");
+        return false;
+      }
+      return true;
+    }
+
+    function renderCategories() {
+      document.getElementById("cat-list").innerHTML = CONFIG.categories.map(c => `
+        <button type="button" class="cat-btn ${c === activeCat ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>
+      `).join("");
+    }
+    function selectCategory(cat) {
+      activeCat = cat;
+      renderCategories();
+      document.getElementById("banner-title").textContent = cat.toUpperCase();
+      document.querySelectorAll(".menu-card").forEach(el => el.classList.toggle("hidden-cat", cat !== "ทั้งหมด" && el.dataset.cat !== cat));
+    }
+
+    function renderMenuGrid() {
+      const items = getMenuItems().filter(m => m.active !== false);
+      document.getElementById("menu-grid").innerHTML = items.map((item, idx) => {
+        const hidden = activeCat !== "ทั้งหมด" && item.cat !== activeCat;
+        const safeName = String(item.name).replace(/'/g, "&#39;");
+        const safeDesc = String(item.desc || "").replace(/'/g, "&#39;");
+        return `
+          <article class="menu-card ${hidden ? "hidden-cat" : ""}" data-cat="${item.cat}" style="animation:cardIn .3s ease ${idx * 0.03}s both;">
+            <div>
+              <div class="menu-thumb-wrap" onclick="openLightbox('${item.img}', '${safeName}', '${safeDesc}')">
+                <img class="menu-thumb" src="${item.img}" alt="${safeName}" loading="lazy">
+                <span class="menu-zoom-tag">ขยายดูรูป</span>
+              </div>
+              <div class="menu-body">
+                <div class="menu-name">${item.name}</div>
+                <div class="menu-desc">${item.desc || ""}</div>
+              </div>
+            </div>
+            <div class="menu-foot">
+              <div class="menu-price">${Number(item.price).toLocaleString()} ฿</div>
+              <div class="qty-box">
+                <button type="button" class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
+                <span class="qty-val" id="qty-${item.id}">${cart[item.id] || 0}</span>
+                <button type="button" class="qty-btn plus" onclick="changeQty('${item.id}', 1)">+</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function addMenuItem(e) {
+      e.preventDefault();
+      if (!requireMerchantAuth()) return;
+      const name = document.getElementById("new-menu-name").value.trim();
+      const price = Number(document.getElementById("new-menu-price").value || 0);
+      const cat = document.getElementById("new-menu-cat").value;
+      const desc = document.getElementById("new-menu-desc").value.trim();
+      const urlInput = document.getElementById("new-menu-img-url").value.trim();
+      const fileInput = document.getElementById("new-menu-img-file");
+      let img = urlInput || "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80";
+      if (fileInput.files && fileInput.files[0]) { try { img = await readFileAsDataUrl(fileInput.files[0]); } catch {} }
+      const list = getMenuItems();
+      list.unshift({ id: "m-" + Date.now().toString().slice(-6), name, price, cat, desc, img, active: true });
+      saveMenuItems(list);
+      e.target.reset();
+      renderMenuGrid();
+      renderMenuAdminList();
+      showToast(`เพิ่มเมนู "${name}" แล้ว`);
+    }
+
+    function toggleMenuActive(id) {
+      if (!requireMerchantAuth()) return;
+      const list = getMenuItems().map(m => m.id === id ? { ...m, active: m.active === false ? true : false } : m);
+      saveMenuItems(list); renderMenuGrid(); renderMenuAdminList();
+    }
+    function deleteMenuItem(id) {
+      if (!requireMerchantAuth()) return;
+      const list = getMenuItems().filter(m => m.id !== id);
+      saveMenuItems(list); delete cart[id]; renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("ลบเมนูแล้ว");
+    }
+    function resetDefaultMenu() {
+      if (!requireMerchantAuth()) return;
+      saveMenuItems(CONFIG.defaultMenu.slice()); renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("รีเซ็ตเมนูเริ่มต้นแล้ว");
+    }
+
+    function renderMenuAdminList() {
+      const box = document.getElementById("menu-admin-list");
+      const list = getMenuItems();
+      const disabledAttr = merchantUnlocked ? "" : "disabled";
+      box.innerHTML = list.length ? list.map(m => `
+        <div class="menu-admin-row">
+          <img src="${m.img}" alt="${m.name}">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;">${m.name} • ${Number(m.price).toLocaleString()} ฿</div>
+            <div style="font-size:12px;color:var(--muted);">${m.cat} • ${m.desc || "-"}</div>
+            <div style="font-size:11px;font-weight:700;color:${m.active === false ? "#dc2626" : "#059669"};">${m.active === false ? "ปิดขายชั่วคราว" : "เปิดขาย"}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn-soft" style="padding:6px 10px;font-size:12px;" ${disabledAttr} onclick="toggleMenuActive('${m.id}')">${m.active === false ? "เปิดขาย" : "พักขาย"}</button>
+            <button type="button" class="btn-danger" style="padding:6px 10px;font-size:12px;" ${disabledAttr} onclick="deleteMenuItem('${m.id}')">ลบ</button>
+          </div>
+        </div>
+      `).join("") : '<div style="color:var(--muted);">ยังไม่มีเมนู</div>';
+    }
+
+    function changeQty(id, delta) {
+      const next = Math.max(0, (cart[id] || 0) + delta);
+      cart[id] = next;
+      const el = document.getElementById("qty-" + id);
+      if (el) el.textContent = next;
+      updateQuoteAndBar();
+    }
+
+    function updateQuoteAndBar() {
+      let count = 0, subtotal = 0;
+      const rows = [];
+      getMenuItems().forEach(m => {
+        const q = cart[m.id] || 0;
+        if (q > 0) { const lineTotal = q * Number(m.price || 0); count += q; subtotal += lineTotal; rows.push(`<div class="quote-row"><span>${m.name} × ${q}</span><strong>${lineTotal.toLocaleString()} ฿</strong></div>`); }
+      });
+      const deposit = Math.round(subtotal * CONFIG.depositRate);
+      const balance = Math.max(0, subtotal - deposit);
+      const pct = `${Math.round(CONFIG.depositRate * 100)}%`;
+      document.getElementById("quote-items").innerHTML = rows.length ? rows.join("") : '<div style="color:var(--muted);text-align:center;padding:18px 0;">ยังไม่ได้เลือกเมนู</div>';
+      document.getElementById("q-subtotal").textContent = `${subtotal.toLocaleString()} ฿`;
+      document.getElementById("q-rate-label").textContent = pct;
+      document.getElementById("deposit-rate-badge").textContent = `มัดจำ ${pct}`;
+      document.getElementById("q-deposit").textContent = `${deposit.toLocaleString()} ฿`;
+      document.getElementById("q-balance").textContent = `${balance.toLocaleString()} ฿`;
+      document.getElementById("cart-count").textContent = count ? `เลือกไว้ ${count} รายการ` : "ยังไม่ได้เลือกเมนู";
+      document.getElementById("cart-total").textContent = `ยอดรวม ${subtotal.toLocaleString()} ฿ • มัดจำ ${deposit.toLocaleString()} ฿`;
+    }
+
+    function scrollToQuote() { document.getElementById("quote-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+
+    function applyCouponCode() {
+      const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+      const phone = normalizePhoneWithZero(document.getElementById("cust-phone").value || currentMemberPhone);
+      const note = document.getElementById("coupon-applied-note");
+      if (!code) {
+        appliedCoupon = "";
+        note.textContent = "";
+        return;
+      }
+      const list = phone ? getCouponsForPhone(phone) : [];
+      const found = list.find(c => c.code === code && !c.used);
+      if (phone && list.length && !found) {
+        return showToast("ไม่พบโค้ดนี้หรือคูปองถูกใช้ไปแล้ว");
+      }
+      appliedCoupon = code;
+      note.textContent = `แนบคูปอง ${code} แล้ว`;
+      showToast(`แนบคูปอง ${code} กับใบเสนอราคาแล้ว`);
+    }
+
+    function crc16(data) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < data.length; i++) {
+        crc ^= data.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+      }
+      return crc.toString(16).toUpperCase().padStart(4, "0");
+    }
+    function generatePromptPayPayload(id, amount) {
+      const cleanId = String(id || "").replace(/[^0-9]/g, "");
+      const target = cleanId.length === 10
+        ? "01" + String(("0066" + cleanId.slice(1)).length).padStart(2, "0") + "0066" + cleanId.slice(1)
+        : "02" + String(cleanId.length).padStart(2, "0") + cleanId;
+      const merchant = "0016A000000677010111" + target;
+      const amtStr = Number(amount).toFixed(2);
+      const payload = "000201010212" + "29" + String(merchant.length).padStart(2, "0") + merchant +
+        "5802TH5303764" + "54" + String(amtStr.length).padStart(2, "0") + amtStr + "6304";
+      return payload + crc16(payload);
+    }
+
+    function getOrders() { try { return JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); } catch { return []; } }
+    function saveOrders(list) { localStorage.setItem(ORDERS_KEY, JSON.stringify(list)); }
+
+    function computeEffectiveStatus(order) {
+      if (order.status === "READY" || order.status === "COMPLETED") return order.status;
+      if (order.manualOverride) return order.status || "PREPARING";
+      if (order.pickupIso) {
+        const targetMs = new Date(order.pickupIso).getTime();
+        if (!Number.isNaN(targetMs) && Date.now() < targetMs) return "SCHEDULED";
+      }
+      return order.status || "PREPARING";
+    }
+
+    async function postApi(payload) {
+      if (!CONFIG.apiUrl) return null;
+      const res = await fetch(CONFIG.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
+      return res.json();
+    }
+
+    async function createQuoteAndOrder() {
+      audioUnlocked = true;
+      const name = document.getElementById("cust-name").value.trim();
+      const phone = normalizePhoneWithZero(document.getElementById("cust-phone").value);
+      const pickupIso = document.getElementById("pickup-datetime").value;
+      const typedCoupon = document.getElementById("coupon-input").value.trim().toUpperCase();
+      const couponToUse = appliedCoupon || typedCoupon;
+
+      const lines = [];
+      let subtotal = 0;
+      getMenuItems().forEach(m => {
+        const q = cart[m.id] || 0;
+        if (q > 0) { lines.push(`${m.name} x${q}`); subtotal += q * Number(m.price || 0); }
+      });
+      if (!subtotal) return showToast("กรุณาเลือกเมนูอย่างน้อย 1 รายการ");
+      if (!name || phone.length < 10) return showToast("กรุณากรอกชื่อและเบอร์โทรให้ครบ");
+
+      const deposit = Math.round(subtotal * CONFIG.depositRate);
+      const balance = subtotal - deposit;
+      const quoteNo = "QT-" + Date.now().toString().slice(-6);
+      document.getElementById("quote-no").textContent = quoteNo;
+
+      const pickupLabel = pickupIso ? new Date(pickupIso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "รับทันที";
+      const isFuture = pickupIso && new Date(pickupIso).getTime() > Date.now();
+
+      const newOrder = {
+        code: quoteNo, customerName: name, phone, items: lines, subtotal, deposit, balance,
+        couponCode: couponToUse, pickupIso, pickupLabel, status: isFuture ? "SCHEDULED" : "PREPARING",
+        manualOverride: false, depositPaid: false, createdAt: new Date().toISOString()
+      };
+
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      rememberMyCode(quoteNo);
+      document.getElementById("track-query").value = quoteNo;
+      saveLocalPoints(phone, 1);
+
+      if (couponToUse) {
+        const key = normalizePhoneWithZero(phone);
+        const store = getCouponsStore();
+        if (store[key]) {
+          store[key] = store[key].map(c => c.code === couponToUse ? { ...c, used: true } : c);
+          saveCouponsStore(store);
+          renderCoupons(key);
+        }
+        appliedCoupon = "";
+        document.getElementById("coupon-input").value = "";
+        document.getElementById("coupon-applied-note").textContent = "";
+      }
+
+      const quoteLines = [
+        `ใบเสนอราคา ${quoteNo} — ${CONFIG.shopName}`,
+        ...lines.map(l => `- ${l}`),
+        couponToUse ? `คูปองแลกรางวัล: ${couponToUse}` : null,
+        `ยอดรวม: ${subtotal.toLocaleString()} บาท`,
+        `มัดจำ (${Math.round(CONFIG.depositRate * 100)}%): ${deposit.toLocaleString()} บาท`,
+        `คงเหลือวันรับของ: ${balance.toLocaleString()} บาท`,
+        `ลูกค้า: ${name} (${phone})`,
+        `เวลารับ: ${pickupLabel}`
+      ].filter(Boolean);
+      lastQuoteText = quoteLines.join("\n");
+
+      document.getElementById("promptpay-qr").innerHTML = "";
+      new QRCode(document.getElementById("promptpay-qr"), { text: generatePromptPayPayload(CONFIG.promptPayId, deposit), width: 150, height: 150 });
+      document.getElementById("quote-summary").textContent = lastQuoteText;
+      document.getElementById("line-btn").href = `https://line.me/R/oaMessage/${encodeURIComponent(CONFIG.lineOaId)}/?${encodeURIComponent(lastQuoteText)}`;
+      document.getElementById("quote-output").style.display = "block";
+
+      if (CONFIG.apiUrl) {
+        try { await postApi({ action: "create_order", order: { ...newOrder, pointsEarned: 1 } }); showToast(`บันทึก & ซิงก์คิว ${quoteNo} แล้ว`); }
+        catch { showToast(`บันทึกคิว ${quoteNo} ในเครื่องแล้ว (รอซิงก์ชีต)`); }
+      } else { showToast(`บันทึกออเดอร์ ${quoteNo} แล้ว`); }
+    }
+
+    function copyQuote() {
+      if (!lastQuoteText) return;
+      navigator.clipboard.writeText(lastQuoteText).then(() => showToast("คัดลอกใบเสนอราคาแล้ว"));
+    }
+
+    function lookupMyOrder() {
+      setTrackAlert(false);
+      const q = document.getElementById("track-query").value.trim().toLowerCase();
+      if (!q) return renderCustomerOrders(getOrders());
+      const matched = getOrders().filter(o => o.code.toLowerCase().includes(q) || String(o.phone || "").includes(q.replace(/[^0-9]/g, "")));
+      matched.forEach(m => rememberMyCode(m.code));
+      renderCustomerOrders(getOrders(), q);
+    }
+
+    function verifyMerchantPin() {
+      audioUnlocked = true;
+      const pinInput = document.getElementById("merchant-pin");
+      if (merchantUnlocked) {
+        merchantUnlocked = false;
+        pinInput.value = "";
+        stopMerchantAlarmLoop();
+        updateMerchantLockUI();
+        renderMenuAdminList();
+        renderAllOrders();
+        showToast("ล็อกหน้าจอแม่ค้าแล้ว");
+        return;
+      }
+      const pin = pinInput.value.trim();
+      if (pin !== CONFIG.merchantPin) return showToast("PIN ร้านค้าไม่ถูกต้อง");
+      merchantUnlocked = true;
+      merchantAlarmSnoozed = false;
+      updateMerchantLockUI();
+      showToast("ปลดล็อกหน้าจอแม่ค้าแล้ว");
+      renderMenuAdminList();
+      syncAndRenderOrders(true);
+    }
+
+    async function setOrderStatus(code, nextStatus) {
+      if (!requireMerchantAuth()) return;
+      const pin = document.getElementById("merchant-pin").value.trim() || CONFIG.merchantPin;
+      const orders = getOrders().map(o => o.code === code ? { ...o, status: nextStatus, manualOverride: true } : o);
+      saveOrders(orders); renderAllOrders();
+      if (CONFIG.apiUrl) {
+        try { const res = await postApi({ action: "update_status", pin, code, status: nextStatus }); if (!res || !res.ok) return showToast("ซิงก์ชีตไม่สำเร็จ"); await syncAndRenderOrders(false); }
+        catch { return showToast("อัปเดตในเครื่องแล้ว แต่ซิงก์ชีตไม่สำเร็จ"); }
+      }
+      showToast(nextStatus === "COMPLETED" ? `ย้าย ${code} ไปที่รีพอร์ตแล้ว` : `อัปเดต ${code} เป็น ${STATUS_META[nextStatus].label}`);
+    }
+
+    async function toggleDepositPaid(code) {
+      audioUnlocked = true;
+      if (!requireMerchantAuth()) return;
+      const pin = document.getElementById("merchant-pin").value.trim() || CONFIG.merchantPin;
+      const current = getOrders().find(o => o.code === code);
+      const nextPaid = !(current && current.depositPaid);
+      const orders = getOrders().map(o => o.code === code ? { ...o, depositPaid: nextPaid } : o);
+      saveOrders(orders); renderAllOrders();
+      if (CONFIG.apiUrl) {
+        try { const res = await postApi({ action: "update_status", pin, code, status: current ? current.status : "", depositPaid: nextPaid }); if (!res || !res.ok) return showToast("ซิงก์มัดจำไม่สำเร็จ"); await syncAndRenderOrders(false); }
+        catch { return showToast("บันทึกในเครื่องแล้ว แต่ซิงก์ชีตไม่สำเร็จ"); }
+      }
+      showToast(nextPaid ? `ยืนยันรับมัดจำ ${code} แล้ว — หยุดเสียงเตือน` : `ยกเลิกยืนยันมัดจำ ${code} แล้ว`);
+    }
+
+    async function syncAndRenderOrders(showNotice = false) {
+      if (CONFIG.apiUrl) {
+        try {
+          const res = await fetch(`${CONFIG.apiUrl}?action=list_orders&_t=${Date.now()}`, { cache: "no-store" });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.orders)) {
+            saveOrders(data.orders);
+            notifyCustomerStatusChanges(data.orders);
+            if (showNotice) showToast("ซิงก์คิวล่าสุดจากชีตแล้ว");
+          }
+        } catch { if (showNotice) showToast("แสดงคิวล่าสุดจากเครื่อง"); }
+      } else { notifyCustomerStatusChanges(getOrders()); }
+      renderAllOrders();
+    }
+
+    function renderCustomerOrders(orders, explicitQuery = "") {
+      const custBox = document.getElementById("customer-orders-list");
+      const q = (explicitQuery || document.getElementById("track-query").value || "").trim().toLowerCase();
+      const myCodes = new Set(getMyCodes());
+      let mine = [];
+      if (q) {
+        const cleanDigits = q.replace(/[^0-9]/g, "");
+        mine = orders.filter(o => o.code.toLowerCase().includes(q) || (cleanDigits.length >= 6 && String(o.phone || "").includes(cleanDigits)));
+      } else { mine = orders.filter(o => myCodes.has(o.code)); }
+
+      if (!mine.length) { custBox.innerHTML = '<div style="color:var(--muted);padding:16px 0;">ไม่พบออเดอร์ของคุณ — กรอกเลขคิวหรือเบอร์โทรด้านบนเพื่อค้นหา</div>'; return; }
+      custBox.innerHTML = mine.map(o => {
+        const eff = computeEffectiveStatus(o);
+        const meta = STATUS_META[eff] || STATUS_META.PREPARING;
+        const paid = Boolean(o.depositPaid);
+        return `
+          <article class="order-item-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <strong>${o.code} • ${o.customerName}</strong>
+              <div class="badges-row">
+                <span class="deposit-badge ${paid ? "paid" : ""}">${paid ? "รับมัดจำแล้ว" : "มัดจำรอตรวจ"}</span>
+                <span class="status-badge ${meta.cls}">${meta.label}</span>
+              </div>
+            </div>
+            <div class="status-banner">
+              <div class="status-visual-box">${getStatusVisualHtml(eff, meta.icon)}</div>
+              <div style="font-size:12px;">
+                <div style="font-weight:800;font-size:14px;">${meta.label}</div>
+                <div style="color:var(--muted);">เวลารับ: ${o.pickupLabel}</div>
+              </div>
+            </div>
+            <div style="font-size:13px;">${(o.items || []).join(", ")}${o.couponCode ? ` • คูปอง ${o.couponCode}` : ""}</div>
+            <div style="font-size:12px;color:var(--muted);">มัดจำ ${Number(o.deposit || 0).toLocaleString()} ฿ • คงเหลือ ${Number(o.balance || 0).toLocaleString()} ฿</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMerchantViews(orders) {
+      const merchBox = document.getElementById("merchant-orders-list");
+      updateMerchantAlarmLoop(orders);
+      if (!merchantUnlocked) {
+        merchBox.innerHTML = '<div style="color:var(--muted);padding:16px 0;">กรอก PIN ร้านค้าแล้วกดปลดล็อกเพื่อจัดการออเดอร์</div>';
+        document.getElementById("report-tbody").innerHTML = "";
+        return;
+      }
+      const activeOrders = orders.filter(o => computeEffectiveStatus(o) !== "COMPLETED");
+      const completedOrders = orders.filter(o => computeEffectiveStatus(o) === "COMPLETED");
+
+      merchBox.innerHTML = activeOrders.length ? activeOrders.map(o => {
+        const eff = computeEffectiveStatus(o);
+        const meta = STATUS_META[eff] || STATUS_META.PREPARING;
+        const paid = Boolean(o.depositPaid);
+        return `
+          <article class="order-item-card ${!paid ? "unpaid-alert" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <strong>${o.code} • ${o.customerName} (${o.phone})</strong>
+              <div class="badges-row">
+                <span class="deposit-badge ${paid ? "paid" : ""}">${paid ? "รับมัดจำแล้ว" : "มัดจำรอตรวจ"}</span>
+                <span class="status-badge ${meta.cls}">${meta.label}</span>
+              </div>
+            </div>
+            <div style="font-size:13px;">${(o.items || []).join(", ")} • นัดรับ: ${o.pickupLabel}${o.couponCode ? ` • คูปอง ${o.couponCode}` : ""}</div>
+            <div style="font-size:12px;color:var(--muted);">มัดจำ ${Number(o.deposit || 0).toLocaleString()} ฿ • คงเหลือ ${Number(o.balance || 0).toLocaleString()} ฿</div>
+            <button type="button" class="btn-paid ${paid ? "is-paid" : ""}" onclick="toggleDepositPaid('${o.code}')">
+              ${paid ? "✓ ยืนยันรับมัดจำแล้ว (กดเพื่อยกเลิก)" : "🔔 ยืนยันรับมัดจำแล้ว (หยุดเสียงเตือน)"}
+            </button>
+            <div class="grab-actions">
+              <button type="button" class="btn-soft ${eff === "SCHEDULED" ? "active-status" : ""}" onclick="setOrderStatus('${o.code}','SCHEDULED')">รอดำเนินการ</button>
+              <button type="button" class="btn-soft ${eff === "PREPARING" ? "active-status" : ""}" onclick="setOrderStatus('${o.code}','PREPARING')">รับออเดอร์ / กำลังทำ</button>
+              <button type="button" class="btn-soft ${eff === "READY" ? "active-status" : ""}" onclick="setOrderStatus('${o.code}','READY')">เตรียมเสร็จแล้ว</button>
+              <button type="button" class="btn-soft" onclick="setOrderStatus('${o.code}','COMPLETED')">รับของแล้ว (เก็บรีพอร์ต)</button>
+            </div>
+          </article>
+        `;
+      }).join("") : '<div style="color:var(--muted);padding:16px 0;">ไม่มีคิวที่กำลังทำ</div>';
+
+      const sumSub = completedOrders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
+      const sumDep = completedOrders.reduce((s, o) => s + Number(o.deposit || 0), 0);
+      const sumBal = completedOrders.reduce((s, o) => s + Number(o.balance || 0), 0);
+      document.getElementById("kpi-count").textContent = completedOrders.length;
+      document.getElementById("kpi-subtotal").textContent = `${sumSub.toLocaleString()} ฿`;
+      document.getElementById("kpi-deposit").textContent = `${sumDep.toLocaleString()} ฿`;
+      document.getElementById("kpi-balance").textContent = `${sumBal.toLocaleString()} ฿`;
+
+      document.getElementById("report-tbody").innerHTML = completedOrders.length ? completedOrders.map(o => `
+        <tr>
+          <td><strong>${o.code}</strong></td>
+          <td>${o.customerName} (${o.phone})</td>
+          <td>${(o.items || []).join(", ")}${o.couponCode ? ` [${o.couponCode}]` : ""}</td>
+          <td>${o.pickupLabel}</td>
+          <td>${Number(o.deposit || 0).toLocaleString()} ฿</td>
+          <td><strong>${Number(o.subtotal || 0).toLocaleString()} ฿</strong></td>
+        </tr>
+      `).join("") : '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ยังไม่มีออเดอร์ที่เสร็จสมบูรณ์</td></tr>';
+    }
+
+    function exportCompletedCsv() {
+      const completed = getOrders().filter(o => computeEffectiveStatus(o) === "COMPLETED");
+      if (!completed.length) return showToast("ยังไม่มีออเดอร์เสร็จแล้วสำหรับส่งออก");
+      const headers = ["code", "customerName", "phone", "couponCode", "items", "pickupLabel", "deposit", "balance", "subtotal"];
+      const rows = completed.map(o => [o.code, o.customerName, o.phone, o.couponCode || "", `"${(o.items || []).join("; ")}"`, `"${o.pickupLabel}"`, o.deposit, o.balance, o.subtotal].join(","));
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `craft-table-report-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      showToast("ดาวน์โหลดรีพอร์ต CSV แล้ว");
+    }
+
+    function renderAllOrders() { const orders = getOrders(); renderCustomerOrders(orders); renderMerchantViews(orders); }
+
+    function getLocalMembers() { try { return JSON.parse(localStorage.getItem(MEMBERS_KEY) || "{}"); } catch { return {}; } }
+    function setLocalPoints(phone, val) {
+      const key = normalizePhoneWithZero(phone);
+      const all = getLocalMembers();
+      all[key] = Math.max(0, Number(val || 0));
+      localStorage.setItem(MEMBERS_KEY, JSON.stringify(all));
+      return all[key];
+    }
+    function saveLocalPoints(phone, delta) {
+      const key = normalizePhoneWithZero(phone);
+      return setLocalPoints(key, (getLocalMembers()[key] || 0) + delta);
+    }
+
+    function getCouponsStore() { try { return JSON.parse(localStorage.getItem(COUPONS_KEY) || "{}"); } catch { return {}; } }
+    function saveCouponsStore(store) { localStorage.setItem(COUPONS_KEY, JSON.stringify(store)); }
+    function getCouponsForPhone(phone) {
+      const key = normalizePhoneWithZero(phone);
+      return (getCouponsStore()[key] || []);
+    }
+
+    function renderCoupons(phone) {
+      const list = getCouponsForPhone(phone);
+      const box = document.getElementById("coupon-list");
+      const lbl = document.getElementById("coupon-count-label");
+      const unusedCount = list.filter(c => !c.used).length;
+      lbl.textContent = `${unusedCount} ใบพร้อมใช้ / ทั้งหมด ${list.length} ใบ`;
+
+      if (!list.length) {
+        box.innerHTML = '<div style="color:var(--muted);font-size:13px;">ยังไม่มีคูปอง — สะสมครบ 10 แต้มแล้วกดแลกรางวัล</div>';
+        return;
+      }
+      box.innerHTML = list.map(c => `
+        <div class="coupon-card ${c.used ? "used" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <span class="coupon-code">${c.code}</span>
+            <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${c.used ? "#e2e8f0" : "#d1fae5"};color:${c.used ? "#475569" : "#065f46"};">${c.used ? "ใช้แล้ว" : "พร้อมใช้"}</span>
+          </div>
+          <div style="font-size:12px;font-weight:700;">${c.reward}</div>
+          <div style="font-size:11px;color:var(--muted);">เบอร์ ${c.phone} • ${c.createdAt}</div>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <button type="button" class="btn-soft" style="flex:1;padding:6px 8px;font-size:12px;" onclick="copyCoupon('${c.code}')">คัดลอก</button>
+            ${!c.used ? `<button type="button" class="btn-dark" style="flex:1;padding:6px 8px;font-size:12px;" onclick="markCouponUsed('${c.phone}','${c.code}')">ใช้คูปอง</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function copyCoupon(code) { navigator.clipboard.writeText(code).then(() => showToast(`คัดลอกคูปอง ${code} แล้ว`)); }
+    function markCouponUsed(phone, code) {
+      const key = normalizePhoneWithZero(phone);
+      const store = getCouponsStore();
+      store[key] = (store[key] || []).map(c => c.code === code ? { ...c, used: true } : c);
+      saveCouponsStore(store);
+      renderCoupons(key);
+      showToast(`ทำเครื่องหมายใช้คูปอง ${code} แล้ว`);
+    }
+
+    function renderMemberCardView(phone, pts) {
+      const normalized = normalizePhoneWithZero(phone);
+      currentMemberPhone = normalized;
+      document.getElementById("member-phone").value = normalized;
+      document.getElementById("member-card").style.display = "block";
+      document.getElementById("m-title").textContent = `เบอร์ ${normalized}`;
+      document.getElementById("m-points-text").textContent = `${pts} / ${CONFIG.pointsGoal} แต้ม`;
+
+      const isComplete = pts >= CONFIG.pointsGoal;
+      document.getElementById("reward-complete-banner").classList.toggle("show", isComplete);
+
+      let html = "";
+      for (let i = 1; i <= CONFIG.pointsGoal; i++) {
+        html += `<div class="stamp ${i <= pts ? "filled" : ""}">${i <= pts ? "✓" : i}</div>`;
+      }
+      document.getElementById("stamps-grid").innerHTML = html;
+      document.getElementById("member-qr").innerHTML = "";
+      new QRCode(document.getElementById("member-qr"), { text: `LOYALTY:${normalized}`, width: 144, height: 144 });
+      renderCoupons(normalized);
+    }
+
+    async function checkPoints() {
+      const phone = normalizePhoneWithZero(document.getElementById("member-phone").value);
+      const sheetPhone = stripLeadingZero(phone);
+      if (phone.length < 10) return showToast("กรุณากรอกเบอร์โทรให้ถูกต้อง");
+      let pts = getLocalMembers()[phone] || 0;
+      if (CONFIG.apiUrl) {
+        try {
+          let res = await fetch(`${CONFIG.apiUrl}?action=member&phone=${encodeURIComponent(phone)}&_t=${Date.now()}`, { cache: "no-store" });
+          let data = await res.json();
+          if (data && data.ok && data.member && Number(data.member.points || 0) > 0) {
+            pts = Number(data.member.points);
+          } else {
+            res = await fetch(`${CONFIG.apiUrl}?action=member&phone=${encodeURIComponent(sheetPhone)}&_t=${Date.now()}`, { cache: "no-store" });
+            data = await res.json();
+            if (data && data.ok && data.member) pts = Number(data.member.points || 0);
+          }
+          setLocalPoints(phone, pts);
+        } catch {}
+      }
+      renderMemberCardView(phone, pts);
+    }
+
+    async function redeemRewardCoupon() {
+      const phone = normalizePhoneWithZero(currentMemberPhone || document.getElementById("member-phone").value);
+      if (!phone) return;
+      const pts = getLocalMembers()[phone] || 0;
+      if (pts < CONFIG.pointsGoal) return showToast("แต้มยังไม่ครบ 10 ดวง");
+
+      const couponCode = "CRAFT-FREE-" + Math.random().toString(36).substring(2, 6).toUpperCase();
+      const store = getCouponsStore();
+      store[phone] = store[phone] || [];
+      store[phone].unshift({
+        code: couponCode,
+        phone,
+        reward: CONFIG.rewardLabel,
+        used: false,
+        createdAt: new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })
+      });
+      saveCouponsStore(store);
+
+      setLocalPoints(phone, 0);
+      if (CONFIG.apiUrl) {
+        try { await postApi({ action: "redeem_reward", phone, couponCode, resetPoints: 0 }); } catch {}
+      }
+      renderMemberCardView(phone, 0);
+      showToast(`แลกรางวัลสำเร็จ! ได้คูปอง ${couponCode} และรีเซ็ตแต้มแล้ว`);
+    }
+
+    const dtInput = document.getElementById("pickup-datetime");
+    const initDt = new Date(Date.now() + 30 * 60 * 1000);
+    initDt.setMinutes(initDt.getMinutes() - initDt.getTimezoneOffset());
+    dtInput.value = initDt.toISOString().slice(0, 16);
+
+    const savedCodes = getMyCodes();
+    if (savedCodes.length) document.getElementById("track-query").value = savedCodes[0];
+
+    document.getElementById("brand-logo").src = CONFIG.logoUrl;
+    document.getElementById("banner-img").src = CONFIG.bannerUrl;
+    document.getElementById("banner-sub").textContent = CONFIG.tagline;
+    renderCategories();
+    renderMenuGrid();
+    updateQuoteAndBar();
+    updateMerchantLockUI();
+    syncAndRenderOrders(false);
+
+    if (new URLSearchParams(location.search).get("mode") === "merchant") openMerchantMode();
+
+    setInterval(() => {
+      syncAndRenderOrders(false);
+    }, 15000);
+  </script>
+</body>
+</html>
