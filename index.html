@@ -232,18 +232,26 @@
     }
     .card-fan {
       display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
-      gap: 16px; padding: 22px 10px;
+      gap: 18px; padding: 22px 10px;
     }
     .fan-card {
-      position: relative; width: 255px; min-height: 225px;
-      background: #fff; border: 2.5px solid var(--ink); border-radius: 20px;
+      position: relative; width: 262px; min-height: 270px;
+      background: #fff; border: 2.5px solid var(--ink); border-radius: 22px;
       padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
       cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+      text-align: center;
     }
-    .fan-card.left { transform: rotate(-4deg) translateY(4px); z-index: 1; }
-    .fan-card.right { transform: rotate(4deg) translateY(4px); z-index: 2; }
+    .fan-card.left { transform: rotate(-4deg) translateY(4px); z-index: 1; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%); }
+    .fan-card.right { transform: rotate(4deg) translateY(4px); z-index: 2; background: linear-gradient(180deg, #fef2f2 0%, #ffffff 55%); }
     .fan-card:hover { transform: rotate(0deg) translateY(-10px) scale(1.03); z-index: 10; box-shadow: 0 20px 36px rgba(15, 23, 42, 0.24); }
+    .reward-icon-circle {
+      width: 72px; height: 72px; border-radius: 20px; margin: 10px auto 6px;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid var(--ink);
+    }
+    .reward-icon-circle.coffee { background: #fef3c7; }
+    .reward-icon-circle.discount { background: #fee2e2; }
 
     /* Free coupon picker cards */
     .free-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
@@ -299,7 +307,7 @@
     </div>
   </div>
 
-  <!-- 1. การ์ดเลือกของรางวัลซ้อนกันคล้ายไพ่ (ครบ 10 แต้ม) -->
+  <!-- 1. การ์ดเลือกของรางวัลซ้อนกันคล้ายไพ่ (ครบ 10 แต้ม) พร้อมไอคอนสีกาแฟ & ส่วนลด 50% -->
   <div id="reward-fan-modal" class="modal-backdrop" onclick="closeRewardFanModal()">
     <div class="modal-panel" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -313,22 +321,39 @@
         <div class="fan-card left" onclick="claimRewardChoice('FREE_ITEM')">
           <div>
             <span class="free-ribbon">ตัวเลือกที่ 1</span>
-            <h4 style="font-size:17px;font-weight:800;margin-top:10px;">ฟรีเครื่องดื่มกับอาหาร</h4>
+            <div class="reward-icon-circle coffee">
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+                <path d="M22 14c0-3 3-4 3-7M31 14c0-3 3-4 3-7M40 14c0-3 3-4 3-7" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M14 24h30v18a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14V24Z" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                <path d="M44 28h5a7 7 0 0 1 0 14h-5" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="29" cy="24" rx="15" ry="4" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+                <path d="M12 56h34" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h4 style="font-size:17px;font-weight:800;margin-top:6px;">ฟรีเครื่องดื่มกับอาหาร</h4>
             <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
               รับโค้ดคูปองไปเลือกเครื่องดื่มหรือขนมในร้านได้ 1 รายการ (ไม่รวมเซตใหญ่)
             </p>
           </div>
-          <button type="button" class="btn-reward" style="margin-top:14px;">เลือกการ์ดนี้</button>
+          <button type="button" class="btn-reward" style="margin-top:12px;">เลือกการ์ดนี้</button>
         </div>
-        <div class="fan-card right" onclick="claimRewardChoice('FREE_TOY')">
+
+        <div class="fan-card right" onclick="claimRewardChoice('DISCOUNT_50')">
           <div>
-            <span class="free-ribbon" style="background:var(--ink);">ตัวเลือกที่ 2</span>
-            <h4 style="font-size:17px;font-weight:800;margin-top:10px;">แลกของเล่น ฟิกเกอร์ประจำร้าน</h4>
+            <span class="free-ribbon" style="background:#dc2626;">ตัวเลือกที่ 2</span>
+            <div class="reward-icon-circle discount">
+              <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+                <path d="M10 30 30 10h20a4 4 0 0 1 4 4v20L34 54a4 4 0 0 1-5.6 0L10 35.6a4 4 0 0 1 0-5.6Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+                <circle cx="44" cy="20" r="4" fill="#fef2f2" stroke="#7f1d1d" stroke-width="2.5"/>
+                <text x="29" y="39" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800" font-family="Noto Sans Thai, sans-serif">50%</text>
+              </svg>
+            </div>
+            <h4 style="font-size:17px;font-weight:800;margin-top:6px;">ส่วนลด 50%</h4>
             <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
-              รับโค้ดคูปองสำหรับแลกฟิกเกอร์ประจำร้าน THE CRAFT TABLE ฟรี 1 ชิ้น
+              รับโค้ดคูปองส่วนลด 50% สำหรับลดยอดรวมค่าสินค้าในออเดอร์ถัดไป
             </p>
           </div>
-          <button type="button" class="btn-primary" style="margin-top:14px;">เลือกการ์ดนี้</button>
+          <button type="button" class="btn-danger" style="margin-top:12px;">เลือกการ์ดนี้</button>
         </div>
       </div>
     </div>
@@ -340,7 +365,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div>
           <h3 style="font-size:17px;font-weight:800;">เลือกเครื่องดื่ม / ขนมฟรี (ไม่รวมเซตใหญ่)</h3>
-          <p style="font-size:12px;color:var(--muted);" id="free-picker-subtitle">เลือกได้ 1 รายการ — หากต้องการเปลี่ยนให้กดเอาเมนูเดิมออกก่อน</p>
+          <p style="font-size:12px;color:var(--muted);">เลือกได้ 1 รายการ — หากต้องการเปลี่ยนให้กดเอาเมนูเดิมออกก่อน</p>
         </div>
         <button type="button" class="btn-soft" onclick="closeFreeItemModal()">ยกเลิก</button>
       </div>
@@ -357,7 +382,7 @@
   <div id="ready-popup-modal" class="modal-backdrop" onclick="closeReadyPopup()">
     <div class="modal-panel" style="max-width:460px;text-align:center;" onclick="event.stopPropagation()">
       <div style="font-size:12px;font-weight:800;color:var(--ok);letter-spacing:0.6px;">ORDER READY</div>
-      <h3 style="font-size:19px;font-weight:800;margin-top:6px;">ตอนนี้ได้เตรียมเครื่องของท่านเรียบร้อยแล้ว</h3>
+      <h3 style="font-size:19px;font-weight:800;margin-top:6px;">ตอนนี้ได้เตรียมเครื่องดื่มของท่านเรียบร้อยแล้ว</h3>
       <p id="ready-popup-code" style="font-size:13px;color:var(--muted);margin-top:6px;"></p>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
         <a id="ready-maps-btn"
@@ -423,6 +448,10 @@
               </div>
               <div class="quote-totals">
                 <div class="quote-row"><span>ยอดรวมค่าสินค้า</span><strong id="q-subtotal">0 ฿</strong></div>
+                <div class="quote-row" id="q-discount-row" style="display:none;color:var(--danger);font-weight:800;">
+                  <span id="q-discount-label">ส่วนลดคูปอง 50%</span>
+                  <strong id="q-discount-val">-0 ฿</strong>
+                </div>
                 <div class="quote-deposit">
                   <span>ยอดมัดจำ (<span id="q-rate-label">30%</span>)</span>
                   <strong id="q-deposit">0 ฿</strong>
@@ -439,7 +468,7 @@
               <input type="datetime-local" id="pickup-datetime" class="input">
               <label class="form-label">โค้ดคูปองแลกรางวัล (ถ้ามี)</label>
               <div style="display:flex;gap:6px;">
-                <input type="text" id="coupon-input" class="input" placeholder="เช่น CRAFT-DRINK-A1B2 หรือ CRAFT-TOY-A1B2">
+                <input type="text" id="coupon-input" class="input" placeholder="เช่น CRAFT-DRINK-A1B2 หรือ CRAFT-50-A1B2">
                 <button type="button" class="btn-soft" style="white-space:nowrap;" onclick="applyCouponCode()">ใช้โค้ด</button>
               </div>
               <div id="coupon-applied-note" style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;"></div>
@@ -486,7 +515,7 @@
             <h3 style="font-size:16px;font-weight:800;">บัตรสะสมแต้ม QR</h3>
             <p style="font-size:12px;color:var(--muted);margin-top:2px;">กรอกเบอร์โทร (ระบบเติม 0 นำหน้าให้ครบ 10 หลักอัตโนมัติ) เพื่อดูแสตมป์และคูปอง</p>
             <div style="display:flex;gap:8px;margin-top:10px;">
-              <input type="tel" id="member-phone" class="input" placeholder="09XXXXXXXX">
+              <input type="tel" id="member-phone" class="input" placeholder="09XXXXXXX">
               <button type="button" class="btn-primary" style="width:auto;padding:0 20px;" onclick="checkPoints()">เช็ก</button>
             </div>
 
@@ -638,7 +667,6 @@
       lineOaId: "@646cqstt",
       apiUrl: "https://script.google.com/macros/s/AKfycbyzHcZgpzSuTP_blpuE4jSbVOSN4KfFD-eL33VCG6TSfFm6PmKnVirXMqi1Gcb5-0fd/exec",
       pointsGoal: 10,
-      toyRewardName: "ฟิกเกอร์ประจำร้าน THE CRAFT TABLE",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=13.39158609014101,101.05879162632607",
       merchantPin: "006628",
       statusGifs: { SCHEDULED: "wait.gif", PREPARING: "brew.gif", READY: "ready.gif", COMPLETED: "done.gif" },
@@ -659,12 +687,12 @@
     const READY_SEEN_KEY = "craft_table_ready_seen_v1";
     const MENU_KEY = "craft_table_menu_v1";
 
-    const TICKER_MESSAGES = ["เปิดรับจองคิว • มัดจำ 30%", "ครบ 10 แต้ม แลกคูปองฟรี!", "ยืนยันมัดจำไว ทำสดใหม่ทุกบิล"];
+    const TICKER_MESSAGES = ["เปิดรับจองคิว • มัดจำ 30%", "ครบ 10 แต้ม แลกฟรีหรือส่วนลด 50%!", "ยืนยันมัดจำไว ทำสดใหม่ทุกบิล"];
 
     const cart = {};
     let activeCat = "ทั้งหมด";
     let lastQuoteText = "";
-    let appliedCoupon = null; // { code, type: 'FREE_ITEM'|'FREE_TOY', label, selectedMenu: null }
+    let appliedCoupon = null; // { code, type: 'FREE_ITEM'|'DISCOUNT_50', label, selectedMenu: null }
     let pendingCouponForPicker = null;
     let draftSelectedFreeItem = null;
     let merchantUnlocked = false;
@@ -996,27 +1024,43 @@
     function changeQty(id, delta) { const next = Math.max(0, (cart[id] || 0) + delta); cart[id] = next; const el = document.getElementById("qty-" + id); if (el) el.textContent = next; updateQuoteAndBar(); }
 
     function updateQuoteAndBar() {
-      let count = 0, subtotal = 0;
+      let count = 0, rawSubtotal = 0;
       const rows = [];
       getMenuItems().forEach(m => {
         const q = cart[m.id] || 0;
-        if (q > 0) { const lineTotal = q * Number(m.price || 0); count += q; subtotal += lineTotal; rows.push(`<div class="quote-row"><span>${m.name} × ${q}</span><strong>${lineTotal.toLocaleString()} ฿</strong></div>`); }
+        if (q > 0) { const lineTotal = q * Number(m.price || 0); count += q; rawSubtotal += lineTotal; rows.push(`<div class="quote-row"><span>${m.name} × ${q}</span><strong>${lineTotal.toLocaleString()} ฿</strong></div>`); }
       });
+
+      let discount = 0;
       if (appliedCoupon) {
-        const freeText = appliedCoupon.type === "FREE_ITEM" && appliedCoupon.selectedMenu
-          ? `${appliedCoupon.selectedMenu.name} (โค้ด ${appliedCoupon.code})`
-          : `${appliedCoupon.label} (โค้ด ${appliedCoupon.code})`;
-        rows.push(`<div class="quote-row" style="color:var(--ok);font-weight:800;"><span>🎁 ${freeText}</span><span>ฟรี</span></div>`);
+        if (appliedCoupon.type === "FREE_ITEM" && appliedCoupon.selectedMenu) {
+          rows.push(`<div class="quote-row" style="color:var(--ok);font-weight:800;"><span>${appliedCoupon.selectedMenu.name} (โค้ด ${appliedCoupon.code})</span><span>ฟรี</span></div>`);
+        } else if (appliedCoupon.type === "DISCOUNT_50") {
+          discount = Math.round(rawSubtotal * 0.5);
+          rows.push(`<div class="quote-row" style="color:var(--danger);font-weight:800;"><span>ใช้โค้ดส่วนลด 50% (${appliedCoupon.code})</span><span>-${discount.toLocaleString()} ฿</span></div>`);
+        }
       }
-      const deposit = Math.round(subtotal * CONFIG.depositRate), balance = Math.max(0, subtotal - deposit), pct = `${Math.round(CONFIG.depositRate * 100)}%`;
+
+      const netSubtotal = Math.max(0, rawSubtotal - discount);
+      const deposit = Math.round(netSubtotal * CONFIG.depositRate);
+      const balance = Math.max(0, netSubtotal - deposit);
+      const pct = `${Math.round(CONFIG.depositRate * 100)}%`;
+
       document.getElementById("quote-items").innerHTML = rows.length ? rows.join("") : '<div style="color:var(--muted);text-align:center;padding:18px 0;">ยังไม่ได้เลือกเมนู</div>';
-      document.getElementById("q-subtotal").textContent = `${subtotal.toLocaleString()} ฿`;
+      document.getElementById("q-subtotal").textContent = `${rawSubtotal.toLocaleString()} ฿`;
+      const discRow = document.getElementById("q-discount-row");
+      if (discount > 0) {
+        discRow.style.display = "flex";
+        document.getElementById("q-discount-val").textContent = `-${discount.toLocaleString()} ฿`;
+      } else {
+        discRow.style.display = "none";
+      }
       document.getElementById("q-rate-label").textContent = pct;
       document.getElementById("deposit-rate-badge").textContent = `มัดจำ ${pct}`;
       document.getElementById("q-deposit").textContent = `${deposit.toLocaleString()} ฿`;
       document.getElementById("q-balance").textContent = `${balance.toLocaleString()} ฿`;
       document.getElementById("cart-count").textContent = count ? `เลือกไว้ ${count} รายการ` : "ยังไม่ได้เลือกเมนู";
-      document.getElementById("cart-total").textContent = `ยอดรวม ${subtotal.toLocaleString()} ฿ • มัดจำ ${deposit.toLocaleString()} ฿`;
+      document.getElementById("cart-total").textContent = `ยอดสุทธิ ${netSubtotal.toLocaleString()} ฿ • มัดจำ ${deposit.toLocaleString()} ฿`;
     }
     function scrollToQuote() { document.getElementById("quote-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
 
@@ -1030,8 +1074,8 @@
       const pts = getLocalMembers()[phone] || 0;
       if (pts < CONFIG.pointsGoal) return showToast("แต้มยังไม่ครบ 10 แต้ม");
 
-      const prefix = type === "FREE_TOY" ? "CRAFT-TOY-" : "CRAFT-DRINK-";
-      const label = type === "FREE_TOY" ? `แลกของเล่น: ${CONFIG.toyRewardName}` : "ฟรีเครื่องดื่มกับอาหาร (1 รายการ)";
+      const prefix = type === "DISCOUNT_50" ? "CRAFT-50-" : "CRAFT-DRINK-";
+      const label = type === "DISCOUNT_50" ? "ส่วนลด 50% (ทั้งออเดอร์)" : "ฟรีเครื่องดื่มกับอาหาร (1 รายการ)";
       const couponCode = prefix + Math.random().toString(36).substring(2, 6).toUpperCase();
 
       const store = getCouponsStore();
@@ -1057,7 +1101,7 @@
         const found = (list || []).find(c => c.code.toUpperCase() === clean && !c.used);
         if (found) return found;
       }
-      if (clean.startsWith("CRAFT-TOY-")) return { code: clean, type: "FREE_TOY", reward: `แลกของเล่น: ${CONFIG.toyRewardName}`, used: false };
+      if (clean.startsWith("CRAFT-50-")) return { code: clean, type: "DISCOUNT_50", reward: "ส่วนลด 50% (ทั้งออเดอร์)", used: false };
       if (clean.startsWith("CRAFT-DRINK-")) return { code: clean, type: "FREE_ITEM", reward: "ฟรีเครื่องดื่มกับอาหาร", used: false };
       return null;
     }
@@ -1071,11 +1115,12 @@
       const rec = findCouponRecord(code, phone);
       if (!rec) return showToast("ไม่พบโค้ดนี้หรือคูปองถูกใช้ไปแล้ว");
 
-      if (rec.type === "FREE_TOY") {
-        appliedCoupon = { code: rec.code, type: "FREE_TOY", label: CONFIG.toyRewardName, selectedMenu: null };
-        note.textContent = `ใช้โค้ด ${rec.code} • แลกของเล่น: ${CONFIG.toyRewardName} (ฟรี)`;
+      if (rec.type === "DISCOUNT_50") {
+        appliedCoupon = { code: rec.code, type: "DISCOUNT_50", label: "ส่วนลด 50%", selectedMenu: null };
+        note.style.color = "var(--danger)";
+        note.textContent = `ใช้โค้ด ${rec.code} • แลกส่วนลด 50% สำเร็จแล้ว`;
         updateQuoteAndBar();
-        showToast(`แนบคูปองของเล่น ${rec.code} แล้ว`);
+        showToast(`แนบคูปองส่วนลด 50% (${rec.code}) แล้ว`);
         return;
       }
 
@@ -1141,8 +1186,9 @@
         label: draftSelectedFreeItem.name,
         selectedMenu: { ...draftSelectedFreeItem }
       };
-      document.getElementById("coupon-applied-note").textContent =
-        `ใช้โค้ด ${appliedCoupon.code} • เลือก "${appliedCoupon.selectedMenu.name}" (ฟรี)`;
+      const note = document.getElementById("coupon-applied-note");
+      note.style.color = "var(--ok)";
+      note.textContent = `ใช้โค้ด ${appliedCoupon.code} • เลือก "${appliedCoupon.selectedMenu.name}" (ฟรี)`;
       closeFreeItemModal();
       updateQuoteAndBar();
       showToast(`ยืนยันใช้โค้ด ${appliedCoupon.code} แล้ว`);
@@ -1183,42 +1229,46 @@
       const pickupIso = document.getElementById("pickup-datetime").value;
 
       const lines = [], paidSummaryLines = [];
-      let subtotal = 0;
+      let rawSubtotal = 0;
       getMenuItems().forEach(m => {
         const q = cart[m.id] || 0;
         if (q > 0) {
           const lineTotal = q * Number(m.price || 0);
           lines.push(`${m.name} x${q}`);
           paidSummaryLines.push(`- ${m.name} x${q} (${lineTotal.toLocaleString()} บาท)`);
-          subtotal += lineTotal;
+          rawSubtotal += lineTotal;
         }
       });
 
       const couponObj = appliedCoupon;
-      if (!subtotal && !couponObj) return showToast("กรุณาเลือกเมนูหรือใช้คูปองแลกรางวัลก่อน");
+      if (!rawSubtotal && !couponObj) return showToast("กรุณาเลือกเมนูหรือใช้คูปองแลกรางวัลก่อน");
       if (!name || phone.length < 10) return showToast("กรุณากรอกชื่อและเบอร์โทรให้ครบ");
 
-      const deposit = Math.round(subtotal * CONFIG.depositRate), balance = subtotal - deposit;
-      const quoteNo = "QT-" + Date.now().toString().slice(-6);
-      document.getElementById("quote-no").textContent = quoteNo;
-      const pickupLabel = pickupIso ? new Date(pickupIso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "รับทันที";
-      const isFuture = pickupIso && new Date(pickupIso).getTime() > Date.now();
-
+      let discount = 0;
       const rewardLines = [];
       if (couponObj) {
         if (couponObj.type === "FREE_ITEM" && couponObj.selectedMenu) {
           rewardLines.push(`- [คูปองเลขที่ ${couponObj.code}] เลือกเมนู: ${couponObj.selectedMenu.name} -> ฟรี (ราคาปกติ ${couponObj.selectedMenu.price} บาท)`);
           lines.push(`[ฟรี] ${couponObj.selectedMenu.name} (${couponObj.code})`);
-        } else {
-          rewardLines.push(`- [คูปองเลขที่ ${couponObj.code}] แลกของเล่น: ${CONFIG.toyRewardName} -> ฟรี`);
-          lines.push(`[ฟรี] ${CONFIG.toyRewardName} (${couponObj.code})`);
+        } else if (couponObj.type === "DISCOUNT_50") {
+          discount = Math.round(rawSubtotal * 0.5);
+          rewardLines.push(`- [คูปองเลขที่ ${couponObj.code}] ใช้โค้ดเพื่อแลกส่วนลด 50% (ลดไป ${discount.toLocaleString()} บาท)`);
+          lines.push(`[ส่วนลด 50%] โค้ด ${couponObj.code} (-${discount.toLocaleString()} บาท)`);
         }
       }
 
+      const netSubtotal = Math.max(0, rawSubtotal - discount);
+      const deposit = Math.round(netSubtotal * CONFIG.depositRate);
+      const balance = Math.max(0, netSubtotal - deposit);
+      const quoteNo = "QT-" + Date.now().toString().slice(-6);
+      document.getElementById("quote-no").textContent = quoteNo;
+      const pickupLabel = pickupIso ? new Date(pickupIso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "รับทันที";
+      const isFuture = pickupIso && new Date(pickupIso).getTime() > Date.now();
+
       const newOrder = {
-        code: quoteNo, customerName: name, phone, items: lines, subtotal, deposit, balance,
+        code: quoteNo, customerName: name, phone, items: lines, subtotal: netSubtotal, discount, deposit, balance,
         couponCode: couponObj ? couponObj.code : "",
-        couponDetail: couponObj ? (couponObj.type === "FREE_ITEM" && couponObj.selectedMenu ? `${couponObj.selectedMenu.name} (ฟรี)` : `${CONFIG.toyRewardName} (ฟรี)`) : "",
+        couponDetail: couponObj ? (couponObj.type === "FREE_ITEM" && couponObj.selectedMenu ? `${couponObj.selectedMenu.name} (ฟรี)` : `ส่วนลด 50% (-${discount.toLocaleString()} บาท)`) : "",
         pickupIso, pickupLabel, status: isFuture ? "SCHEDULED" : "PREPARING",
         manualOverride: false, depositPaid: false, createdAt: new Date().toISOString()
       };
@@ -1241,8 +1291,10 @@
         `ใบเสนอราคา ${quoteNo} — ${CONFIG.shopName}`,
         `ลูกค้า: ${name} (${phone}) | เวลารับ: ${pickupLabel}`,
         paidSummaryLines.length ? "รายการคิดราคา:\n" + paidSummaryLines.join("\n") : null,
-        rewardLines.length ? "รายการแลกคูปองส่วนลด (ฟรี):\n" + rewardLines.join("\n") : null,
-        `ยอดรวมค่าสินค้า: ${subtotal.toLocaleString()} บาท`,
+        rewardLines.length ? "รายการใช้คูปองแลกรางวัล:\n" + rewardLines.join("\n") : null,
+        `ยอดรวมก่อนหักส่วนลด: ${rawSubtotal.toLocaleString()} บาท`,
+        discount > 0 ? `หักส่วนลดคูปอง 50%: -${discount.toLocaleString()} บาท` : null,
+        `ยอดสุทธิค่าสินค้า: ${netSubtotal.toLocaleString()} บาท`,
         `ยอดมัดจำ (${Math.round(CONFIG.depositRate * 100)}%): ${deposit.toLocaleString()} บาท`,
         `ยอดคงเหลือวันรับของ: ${balance.toLocaleString()} บาท`,
         `แนบสลิปมัดจำเพื่อยืนยันคิวครับ`
