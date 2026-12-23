@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>THE CRAFT TABLE! — สั่งกลับบ้าน</title>
+  <title>THE CRAFT TABLE! — สั่งกลับบ้าน, ใบเสนอราคา &amp; สะสมแต้ม QR</title>
   <link rel="icon" type="image/gif" href="breakfast.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
       --line: #06c755;
       --ok: #059669;
       --warn: #d97706;
+      --danger: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -42,17 +43,9 @@
     @keyframes readyPop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 
     .app-shell {
-      width: 100%;
-      max-width: 100%;
-      min-height: 100vh;
-      margin: 0;
-      background: var(--panel);
-      border: none;
-      border-radius: 0;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 1fr;
-      box-shadow: none;
+      width: 100%; max-width: 100%; min-height: 100vh; margin: 0;
+      background: var(--panel); border: none; border-radius: 0; overflow: hidden;
+      display: grid; grid-template-columns: 1fr; box-shadow: none;
       animation: cardIn 0.35s ease both;
     }
 
@@ -95,15 +88,8 @@
     .cat-btn.active { background: var(--ink); color: #fff; }
 
     .main-area { display: flex; flex-direction: column; min-width: 0; }
-    .banner {
-      position: relative; height: 185px; background: #0f172a;
-      overflow: hidden; border-bottom: 2px solid var(--ink);
-    }
-    .banner img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: center;
-      opacity: 0.92; display: block;
-    }
+    .banner { position: relative; height: 185px; background: #0f172a; overflow: hidden; border-bottom: 2px solid var(--ink); }
+    .banner img { width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0.92; display: block; }
     .banner-overlay {
       position: absolute; inset: 0;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
@@ -233,13 +219,52 @@
     .coupon-card.used { background: #f1f5f9; border-style: solid; opacity: 0.72; }
     .coupon-code { font-size: 15px; font-weight: 800; letter-spacing: 0.5px; }
 
+    /* Stacked card fan (คล้ายไพ่) */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 250;
+    }
+    .modal-backdrop.open { display: flex; animation: cardIn 0.2s ease both; }
+    .modal-panel {
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 2.5px solid var(--ink); border-radius: 22px; padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .card-fan {
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+      gap: 16px; padding: 22px 10px;
+    }
+    .fan-card {
+      position: relative; width: 255px; min-height: 225px;
+      background: #fff; border: 2.5px solid var(--ink); border-radius: 20px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+    }
+    .fan-card.left { transform: rotate(-4deg) translateY(4px); z-index: 1; }
+    .fan-card.right { transform: rotate(4deg) translateY(4px); z-index: 2; }
+    .fan-card:hover { transform: rotate(0deg) translateY(-10px) scale(1.03); z-index: 10; box-shadow: 0 20px 36px rgba(15, 23, 42, 0.24); }
+
+    /* Free coupon picker cards */
+    .free-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .free-item-card {
+      border: 2px solid var(--border); border-radius: 16px; overflow: hidden;
+      background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+      transition: all 0.16s ease;
+    }
+    .free-item-card.selected { border-color: var(--ok); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.22); }
+    .free-item-card.locked-other { opacity: 0.42; pointer-events: none; }
+    .free-tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .free-ribbon { background: var(--ok); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .price-strike-red { color: var(--danger); text-decoration: line-through; text-decoration-thickness: 2.5px; font-weight: 800; font-size: 14px; }
+
     .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-top: 2px solid var(--ink); padding: 10px 16px; }
     .cart-bar-inner { max-width: 1260px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
-    .toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -90px); background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 160; transition: transform 0.25s ease; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translate(-50%, -90px); background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 300; transition: transform 0.25s ease; }
     .toast.show { transform: translate(-50%, 0); }
 
-    .lightbox { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 200; }
+    .lightbox { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 260; }
     .lightbox.open { display: flex; }
     .lightbox-card { max-width: 520px; width: 100%; background: #fff; border: 2.5px solid var(--ink); border-radius: 20px; padding: 14px; text-align: center; }
     .lightbox-card img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 14px; }
@@ -271,6 +296,77 @@
       <div style="margin-top:10px;font-weight:800;" id="lightbox-title"></div>
       <div style="font-size:12px;color:var(--muted);" id="lightbox-desc"></div>
       <button type="button" class="btn-primary" style="margin-top:12px;" onclick="closeLightbox()">ปิด</button>
+    </div>
+  </div>
+
+  <!-- 1. การ์ดเลือกของรางวัลซ้อนกันคล้ายไพ่ (ครบ 10 แต้ม) -->
+  <div id="reward-fan-modal" class="modal-backdrop" onclick="closeRewardFanModal()">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div style="font-size:11px;font-weight:800;color:var(--ok);">LOYALTY 10/10 STAMPS</div>
+          <h3 style="font-size:18px;font-weight:800;">เลือกของรางวัลที่ต้องการแลก</h3>
+        </div>
+        <button type="button" class="btn-soft" onclick="closeRewardFanModal()">ปิด</button>
+      </div>
+      <div class="card-fan">
+        <div class="fan-card left" onclick="claimRewardChoice('FREE_ITEM')">
+          <div>
+            <span class="free-ribbon">ตัวเลือกที่ 1</span>
+            <h4 style="font-size:17px;font-weight:800;margin-top:10px;">ฟรีเครื่องดื่มกับอาหาร</h4>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
+              รับโค้ดคูปองไปเลือกเครื่องดื่มหรือขนมในร้านได้ 1 รายการ (ไม่รวมเซตใหญ่)
+            </p>
+          </div>
+          <button type="button" class="btn-reward" style="margin-top:14px;">เลือกการ์ดนี้</button>
+        </div>
+        <div class="fan-card right" onclick="claimRewardChoice('FREE_TOY')">
+          <div>
+            <span class="free-ribbon" style="background:var(--ink);">ตัวเลือกที่ 2</span>
+            <h4 style="font-size:17px;font-weight:800;margin-top:10px;">แลกของเล่น ฟิกเกอร์ประจำร้าน</h4>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">
+              รับโค้ดคูปองสำหรับแลกฟิกเกอร์ประจำร้าน THE CRAFT TABLE ฟรี 1 ชิ้น
+            </p>
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:14px;">เลือกการ์ดนี้</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2.1 การ์ดเลือกเครื่องดื่ม/ขนมฟรีหลังกดใช้โค้ด -->
+  <div id="free-item-modal" class="modal-backdrop" onclick="closeFreeItemModal()">
+    <div class="modal-panel" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <h3 style="font-size:17px;font-weight:800;">เลือกเครื่องดื่ม / ขนมฟรี (ไม่รวมเซตใหญ่)</h3>
+          <p style="font-size:12px;color:var(--muted);" id="free-picker-subtitle">เลือกได้ 1 รายการ — หากต้องการเปลี่ยนให้กดเอาเมนูเดิมออกก่อน</p>
+        </div>
+        <button type="button" class="btn-soft" onclick="closeFreeItemModal()">ยกเลิก</button>
+      </div>
+      <div id="free-picker-grid" class="free-picker-grid"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+        <button type="button" class="btn-reward" id="confirm-free-item-btn" disabled onclick="confirmFreeItemSelection()">
+          ยืนยันใช้โค้ด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. การ์ดเด้งตอนแม่ค้ากดสถานะเตรียมเสร็จแล้ว -->
+  <div id="ready-popup-modal" class="modal-backdrop" onclick="closeReadyPopup()">
+    <div class="modal-panel" style="max-width:460px;text-align:center;" onclick="event.stopPropagation()">
+      <div style="font-size:12px;font-weight:800;color:var(--ok);letter-spacing:0.6px;">ORDER READY</div>
+      <h3 style="font-size:19px;font-weight:800;margin-top:6px;">ตอนนี้ได้เตรียมเครื่องของท่านเรียบร้อยแล้ว</h3>
+      <p id="ready-popup-code" style="font-size:13px;color:var(--muted);margin-top:6px;"></p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">
+        <a id="ready-maps-btn"
+           href="https://www.google.com/maps/search/?api=1&query=13.39158609014101,101.05879162632607"
+           target="_blank" rel="noopener" class="btn-primary">
+          นำทางสู่ร้าน TheCraftTable
+        </a>
+        <button type="button" class="btn-dark" onclick="closeReadyPopup()">ปิด</button>
+      </div>
     </div>
   </div>
 
@@ -343,7 +439,7 @@
               <input type="datetime-local" id="pickup-datetime" class="input">
               <label class="form-label">โค้ดคูปองแลกรางวัล (ถ้ามี)</label>
               <div style="display:flex;gap:6px;">
-                <input type="text" id="coupon-input" class="input" placeholder="เช่น CRAFT-FREE-A1B2">
+                <input type="text" id="coupon-input" class="input" placeholder="เช่น CRAFT-DRINK-A1B2 หรือ CRAFT-TOY-A1B2">
                 <button type="button" class="btn-soft" style="white-space:nowrap;" onclick="applyCouponCode()">ใช้โค้ด</button>
               </div>
               <div id="coupon-applied-note" style="font-size:12px;color:var(--ok);font-weight:700;margin-top:4px;"></div>
@@ -390,17 +486,17 @@
             <h3 style="font-size:16px;font-weight:800;">บัตรสะสมแต้ม QR</h3>
             <p style="font-size:12px;color:var(--muted);margin-top:2px;">กรอกเบอร์โทร (ระบบเติม 0 นำหน้าให้ครบ 10 หลักอัตโนมัติ) เพื่อดูแสตมป์และคูปอง</p>
             <div style="display:flex;gap:8px;margin-top:10px;">
-              <input type="tel" id="member-phone" class="input" placeholder="0957233722">
+              <input type="tel" id="member-phone" class="input" placeholder="09XXXXXXXX">
               <button type="button" class="btn-primary" style="width:auto;padding:0 20px;" onclick="checkPoints()">เช็ก</button>
             </div>
 
             <div id="member-card" style="display:none;margin-top:14px;">
               <div id="reward-complete-banner" class="reward-banner">
                 <div>
-                  <div style="font-size:15px;font-weight:800;color:#065f46;">สะสมแต้มครบแล้ว</div>
-                  <div style="font-size:12px;color:#047857;">กดแลกรางวัลเพื่อรับคูปองแลกสินค้าและรีเซ็ตแต้มใหม่</div>
+                  <div style="font-size:15px;font-weight:800;color:#065f46;">สะสมแต้มครบ 10 แต้มแล้ว!</div>
+                  <div style="font-size:12px;color:#047857;">กดเลือกการ์ดรางวัลเพื่อรับโค้ดคูปองและรีเซ็ตแต้มใหม่</div>
                 </div>
-                <button type="button" class="btn-reward" onclick="redeemRewardCoupon()">แลกรางวัล (รับคูปอง)</button>
+                <button type="button" class="btn-reward" onclick="openRewardFanModal()">เลือกของรางวัล</button>
               </div>
 
               <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -542,7 +638,8 @@
       lineOaId: "@646cqstt",
       apiUrl: "https://script.google.com/macros/s/AKfycbyzHcZgpzSuTP_blpuE4jSbVOSN4KfFD-eL33VCG6TSfFm6PmKnVirXMqi1Gcb5-0fd/exec",
       pointsGoal: 10,
-      rewardLabel: "ฟรีเครื่องดื่ม/ขนม 1 ชิ้น",
+      toyRewardName: "ฟิกเกอร์ประจำร้าน THE CRAFT TABLE",
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=13.39158609014101,101.05879162632607",
       merchantPin: "006628",
       statusGifs: { SCHEDULED: "wait.gif", PREPARING: "brew.gif", READY: "ready.gif", COMPLETED: "done.gif" },
       categories: ["ทั้งหมด", "เครื่องดื่ม", "ขนม", "เซตจัดเลี้ยง"],
@@ -559,18 +656,17 @@
     const COUPONS_KEY = "craft_table_coupons_v1";
     const MY_CODES_KEY = "craft_table_my_codes_v1";
     const CUST_SNAP_KEY = "craft_table_cust_snap_v1";
+    const READY_SEEN_KEY = "craft_table_ready_seen_v1";
     const MENU_KEY = "craft_table_menu_v1";
 
-    const TICKER_MESSAGES = [
-      "เปิดรับจองคิว • มัดจำ 30%",
-      "ครบ 10 แต้ม แลกคูปองฟรี!",
-      "ยืนยันมัดจำไว ทำสดใหม่ทุกบิล"
-    ];
+    const TICKER_MESSAGES = ["เปิดรับจองคิว • มัดจำ 30%", "ครบ 10 แต้ม แลกคูปองฟรี!", "ยืนยันมัดจำไว ทำสดใหม่ทุกบิล"];
 
     const cart = {};
     let activeCat = "ทั้งหมด";
     let lastQuoteText = "";
-    let appliedCoupon = "";
+    let appliedCoupon = null; // { code, type: 'FREE_ITEM'|'FREE_TOY', label, selectedMenu: null }
+    let pendingCouponForPicker = null;
+    let draftSelectedFreeItem = null;
     let merchantUnlocked = false;
     let merchantTab = "active";
     let merchantSoundEnabled = true;
@@ -595,17 +691,11 @@
     function normalizePhoneWithZero(raw) {
       const digits = String(raw || "").replace(/[^0-9]/g, "");
       if (!digits) return "";
-      if (digits.startsWith("0")) return digits.slice(0, 10);
-      return ("0" + digits).slice(0, 10);
+      return (digits.startsWith("0") ? digits : "0" + digits).slice(0, 10);
     }
-    function stripLeadingZero(raw) {
-      return String(raw || "").replace(/[^0-9]/g, "").replace(/^0+/, "");
-    }
+    function stripLeadingZero(raw) { return String(raw || "").replace(/[^0-9]/g, "").replace(/^0+/, ""); }
 
-    function cycleTicker() {
-      tickerIdx = (tickerIdx + 1) % TICKER_MESSAGES.length;
-      document.getElementById("ticker-text").textContent = TICKER_MESSAGES[tickerIdx];
-    }
+    function cycleTicker() { tickerIdx = (tickerIdx + 1) % TICKER_MESSAGES.length; document.getElementById("ticker-text").textContent = TICKER_MESSAGES[tickerIdx]; }
     setInterval(cycleTicker, 4200);
 
     function setTrackAlert(show) {
@@ -616,10 +706,7 @@
     }
 
     function getMenuItems() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(MENU_KEY) || "null");
-        if (Array.isArray(raw) && raw.length) return raw;
-      } catch {}
+      try { const raw = JSON.parse(localStorage.getItem(MENU_KEY) || "null"); if (Array.isArray(raw) && raw.length) return raw; } catch {}
       return CONFIG.defaultMenu.slice();
     }
     function saveMenuItems(list) { localStorage.setItem(MENU_KEY, JSON.stringify(list)); }
@@ -639,43 +726,28 @@
       if (audioCtxInstance.state === "suspended") audioCtxInstance.resume().catch(() => {});
       return audioCtxInstance;
     }
-    function unlockAudioOnGesture() {
-      audioUnlocked = true;
-      getAudioCtx();
-      updateMerchantAlarmLoop(getOrders());
-    }
+    function unlockAudioOnGesture() { audioUnlocked = true; getAudioCtx(); updateMerchantAlarmLoop(getOrders()); }
     document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
 
     function playMerchantUrgentSound(force = false) {
       if (!force && (!merchantSoundEnabled || merchantAlarmSnoozed || !audioUnlocked)) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
-        const comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -10;
-        comp.ratio.value = 6;
-        comp.connect(ctx.destination);
+        const ctx = getAudioCtx(); if (!ctx) return;
+        const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 6; comp.connect(ctx.destination);
         const now = ctx.currentTime;
         const pattern = [
           { f1: 1046.5, f2: 1567.98, t: 0.00, d: 0.22 },
           { f1: 1046.5, f2: 1567.98, t: 0.28, d: 0.22 },
           { f1: 1318.5, f2: 1975.53, t: 0.58, d: 0.34 }
         ];
-        pattern.forEach(p => {
-          [p.f1, p.f2].forEach(freq => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = "square";
-            osc.frequency.setValueAtTime(freq, now + p.t);
-            gain.gain.setValueAtTime(0.001, now + p.t);
-            gain.gain.exponentialRampToValueAtTime(0.28, now + p.t + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + p.t + p.d);
-            osc.connect(gain);
-            gain.connect(comp);
-            osc.start(now + p.t);
-            osc.stop(now + p.t + p.d + 0.03);
-          });
-        });
+        pattern.forEach(p => [p.f1, p.f2].forEach(freq => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "square"; osc.frequency.setValueAtTime(freq, now + p.t);
+          gain.gain.setValueAtTime(0.001, now + p.t);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + p.t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + p.t + p.d);
+          osc.connect(gain); gain.connect(comp); osc.start(now + p.t); osc.stop(now + p.t + p.d + 0.03);
+        }));
       } catch {}
     }
     function testMerchantAlarm() { audioUnlocked = true; playMerchantUrgentSound(true); showToast("กำลังทดสอบเสียงเตือนแม่ค้า"); }
@@ -683,22 +755,16 @@
     function playCustomerChime(type = "status") {
       if (!customerSoundEnabled) return;
       try {
-        const ctx = getAudioCtx();
-        if (!ctx) return;
+        const ctx = getAudioCtx(); if (!ctx) return;
         const now = ctx.currentTime;
         const notes = type === "deposit" ? [523.25, 659.25, 783.99] : [659.25, 587.33, 880];
         notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + i * 0.15);
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq, now + i * 0.15);
           gain.gain.setValueAtTime(0.001, now + i * 0.15);
           gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.15 + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.15 + 0.42);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.15);
-          osc.stop(now + i * 0.15 + 0.45);
+          osc.connect(gain); gain.connect(ctx.destination); osc.start(now + i * 0.15); osc.stop(now + i * 0.15 + 0.45);
         });
       } catch {}
     }
@@ -729,17 +795,23 @@
     function toggleMerchantAlarmSnooze() { audioUnlocked = true; merchantAlarmSnoozed = !merchantAlarmSnoozed; showToast(merchantAlarmSnoozed ? "ปิดเสียงเตือนชั่วคราวแล้ว" : "เปิดเสียงเตือนรอมัดจำอีกครั้ง"); updateMerchantAlarmLoop(getOrders()); }
     function toggleCustomerSound() { audioUnlocked = true; customerSoundEnabled = !customerSoundEnabled; document.getElementById("customer-sound-btn").textContent = `เสียงลูกค้า: ${customerSoundEnabled ? "เปิด" : "ปิด"}`; if (customerSoundEnabled) playCustomerChime("status"); }
 
+    function openReadyPopup(order) {
+      document.getElementById("ready-popup-code").textContent = `คิว ${order.code} • คุณ${order.customerName}`;
+      document.getElementById("ready-maps-btn").href = CONFIG.mapsUrl;
+      document.getElementById("ready-popup-modal").classList.add("open");
+    }
+    function closeReadyPopup() { document.getElementById("ready-popup-modal").classList.remove("open"); }
+
     function notifyCustomerStatusChanges(orders) {
-      if (document.getElementById("mode-merchant").classList.contains("active")) {
-        setTrackAlert(false);
-        return;
-      }
+      if (document.getElementById("mode-merchant").classList.contains("active")) { setTrackAlert(false); return; }
       const myCodes = new Set(getMyCodes());
       if (!myCodes.size) return;
       let prevSnap = {};
       try { prevSnap = JSON.parse(localStorage.getItem(CUST_SNAP_KEY) || "{}"); } catch { prevSnap = {}; }
+      let readySeen = {};
+      try { readySeen = JSON.parse(localStorage.getItem(READY_SEEN_KEY) || "{}"); } catch { readySeen = {}; }
 
-      let triggered = false, soundKind = "status", noticeText = "";
+      let triggered = false, soundKind = "status", noticeText = "", readyOrderToShow = null;
       orders.forEach(o => {
         if (!myCodes.has(o.code)) return;
         const eff = computeEffectiveStatus(o);
@@ -747,19 +819,25 @@
         const prev = prevSnap[o.code];
         if (prev) {
           if (!prev.depositPaid && paid) { triggered = true; soundKind = "deposit"; noticeText = `ร้านยืนยันรับมัดจำคิว ${o.code} แล้ว`; }
-          else if (prev.status !== eff) { triggered = true; soundKind = "status"; noticeText = `คิว ${o.code}: ${STATUS_META[eff]?.label || eff}`; }
+          else if (prev.status !== eff) {
+            triggered = true; soundKind = "status"; noticeText = `คิว ${o.code}: ${STATUS_META[eff]?.label || eff}`;
+            if (eff === "READY" && !readySeen[o.code]) { readyOrderToShow = o; readySeen[o.code] = true; }
+          }
+        } else if (eff === "READY" && !readySeen[o.code]) {
+          readyOrderToShow = o; readySeen[o.code] = true;
         }
         prevSnap[o.code] = { status: eff, depositPaid: paid };
       });
       localStorage.setItem(CUST_SNAP_KEY, JSON.stringify(prevSnap));
+      localStorage.setItem(READY_SEEN_KEY, JSON.stringify(readySeen));
+
       if (triggered) {
         if (!document.getElementById("mode-track").classList.contains("active")) setTrackAlert(true);
         playCustomerChime(soundKind);
         showToast(noticeText);
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(CONFIG.shopName, { body: noticeText });
-        }
+        if ("Notification" in window && Notification.permission === "granted") new Notification(CONFIG.shopName, { body: noticeText });
       }
+      if (readyOrderToShow) openReadyPopup(readyOrderToShow);
     }
 
     function getMyCodes() { try { return JSON.parse(localStorage.getItem(MY_CODES_KEY) || "[]"); } catch { return []; } }
@@ -777,38 +855,23 @@
       return `<svg viewBox="0 0 72 72" fill="none" stroke="#0f172a" stroke-width="3"><circle cx="36" cy="36" r="23" fill="#0f172a"/><path d="m24 37 8 8 16-18" stroke="#ffffff"/></svg>`;
     }
 
-    function tapBrandLogo() {
-      logoTapCount++;
-      clearTimeout(logoTapTimer);
-      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200);
-      if (logoTapCount >= 5) { logoTapCount = 0; openMerchantMode(); }
-    }
+    function tapBrandLogo() { logoTapCount++; clearTimeout(logoTapTimer); logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1200); if (logoTapCount >= 5) { logoTapCount = 0; openMerchantMode(); } }
     function openMerchantMode() {
-      audioUnlocked = true;
-      setTrackAlert(false);
+      audioUnlocked = true; setTrackAlert(false);
       if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
       ["order", "track", "loyalty", "merchant"].forEach(id => document.getElementById("mode-" + id).classList.toggle("active", id === "merchant"));
       document.getElementById("cat-list").classList.add("hidden-mode");
       document.getElementById("cart-bar").style.display = "none";
       document.getElementById("banner-title").textContent = "MERCHANT POS";
-      updateMerchantLockUI();
-      renderMenuAdminList();
-      syncAndRenderOrders(true);
+      updateMerchantLockUI(); renderMenuAdminList(); syncAndRenderOrders(true);
     }
     function createLogoSvg() {
       const wrap = document.createElement("div");
       wrap.style.cssText = "background:#0f172a;color:#fff;padding:12px 16px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;user-select:none;";
-      wrap.textContent = CONFIG.shopName;
-      wrap.onclick = tapBrandLogo;
-      return wrap;
+      wrap.textContent = CONFIG.shopName; wrap.onclick = tapBrandLogo; return wrap;
     }
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2400);
-    }
+    function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
 
     function switchMode(mode, btn) {
       audioUnlocked = true;
@@ -832,8 +895,7 @@
       document.getElementById("merchant-report-wrap").style.display = tab === "report" ? "block" : "none";
       document.getElementById("merchant-menu-wrap").style.display = tab === "menu" ? "block" : "none";
       updateMerchantLockUI();
-      if (tab === "menu") renderMenuAdminList();
-      else renderMerchantViews(getOrders());
+      if (tab === "menu") renderMenuAdminList(); else renderMerchantViews(getOrders());
     }
 
     function updateMerchantLockUI() {
@@ -844,28 +906,21 @@
       if (lockedBox) lockedBox.style.display = merchantUnlocked ? "none" : "block";
       if (unlockedBox) unlockedBox.style.display = merchantUnlocked ? "grid" : "none";
     }
-
     function requireMerchantAuth() {
       const pinInput = document.getElementById("merchant-pin");
       const typedPin = pinInput ? pinInput.value.trim() : "";
       if (!merchantUnlocked || typedPin !== CONFIG.merchantPin) {
-        merchantUnlocked = false;
-        updateMerchantLockUI();
-        renderMenuAdminList();
-        showToast("กรุณากรอก PIN ร้านค้าให้ถูกต้องก่อนจัดการเมนู");
-        return false;
+        merchantUnlocked = false; updateMerchantLockUI(); renderMenuAdminList();
+        showToast("กรุณากรอก PIN ร้านค้าให้ถูกต้องก่อนจัดการเมนู"); return false;
       }
       return true;
     }
 
     function renderCategories() {
-      document.getElementById("cat-list").innerHTML = CONFIG.categories.map(c => `
-        <button type="button" class="cat-btn ${c === activeCat ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>
-      `).join("");
+      document.getElementById("cat-list").innerHTML = CONFIG.categories.map(c => `<button type="button" class="cat-btn ${c === activeCat ? "active" : ""}" onclick="selectCategory('${c}')">${c}</button>`).join("");
     }
     function selectCategory(cat) {
-      activeCat = cat;
-      renderCategories();
+      activeCat = cat; renderCategories();
       document.getElementById("banner-title").textContent = cat.toUpperCase();
       document.querySelectorAll(".menu-card").forEach(el => el.classList.toggle("hidden-cat", cat !== "ทั้งหมด" && el.dataset.cat !== cat));
     }
@@ -901,18 +956,9 @@
       }).join("");
     }
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
+    function readFileAsDataUrl(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
     async function addMenuItem(e) {
-      e.preventDefault();
-      if (!requireMerchantAuth()) return;
+      e.preventDefault(); if (!requireMerchantAuth()) return;
       const name = document.getElementById("new-menu-name").value.trim();
       const price = Number(document.getElementById("new-menu-price").value || 0);
       const cat = document.getElementById("new-menu-cat").value;
@@ -923,32 +969,14 @@
       if (fileInput.files && fileInput.files[0]) { try { img = await readFileAsDataUrl(fileInput.files[0]); } catch {} }
       const list = getMenuItems();
       list.unshift({ id: "m-" + Date.now().toString().slice(-6), name, price, cat, desc, img, active: true });
-      saveMenuItems(list);
-      e.target.reset();
-      renderMenuGrid();
-      renderMenuAdminList();
-      showToast(`เพิ่มเมนู "${name}" แล้ว`);
+      saveMenuItems(list); e.target.reset(); renderMenuGrid(); renderMenuAdminList(); showToast(`เพิ่มเมนู "${name}" แล้ว`);
     }
-
-    function toggleMenuActive(id) {
-      if (!requireMerchantAuth()) return;
-      const list = getMenuItems().map(m => m.id === id ? { ...m, active: m.active === false ? true : false } : m);
-      saveMenuItems(list); renderMenuGrid(); renderMenuAdminList();
-    }
-    function deleteMenuItem(id) {
-      if (!requireMerchantAuth()) return;
-      const list = getMenuItems().filter(m => m.id !== id);
-      saveMenuItems(list); delete cart[id]; renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("ลบเมนูแล้ว");
-    }
-    function resetDefaultMenu() {
-      if (!requireMerchantAuth()) return;
-      saveMenuItems(CONFIG.defaultMenu.slice()); renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("รีเซ็ตเมนูเริ่มต้นแล้ว");
-    }
+    function toggleMenuActive(id) { if (!requireMerchantAuth()) return; const list = getMenuItems().map(m => m.id === id ? { ...m, active: m.active === false ? true : false } : m); saveMenuItems(list); renderMenuGrid(); renderMenuAdminList(); }
+    function deleteMenuItem(id) { if (!requireMerchantAuth()) return; const list = getMenuItems().filter(m => m.id !== id); saveMenuItems(list); delete cart[id]; renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("ลบเมนูแล้ว"); }
+    function resetDefaultMenu() { if (!requireMerchantAuth()) return; saveMenuItems(CONFIG.defaultMenu.slice()); renderMenuGrid(); renderMenuAdminList(); updateQuoteAndBar(); showToast("รีเซ็ตเมนูเริ่มต้นแล้ว"); }
 
     function renderMenuAdminList() {
-      const box = document.getElementById("menu-admin-list");
-      const list = getMenuItems();
-      const disabledAttr = merchantUnlocked ? "" : "disabled";
+      const box = document.getElementById("menu-admin-list"), list = getMenuItems(), disabledAttr = merchantUnlocked ? "" : "disabled";
       box.innerHTML = list.length ? list.map(m => `
         <div class="menu-admin-row">
           <img src="${m.img}" alt="${m.name}">
@@ -965,13 +993,7 @@
       `).join("") : '<div style="color:var(--muted);">ยังไม่มีเมนู</div>';
     }
 
-    function changeQty(id, delta) {
-      const next = Math.max(0, (cart[id] || 0) + delta);
-      cart[id] = next;
-      const el = document.getElementById("qty-" + id);
-      if (el) el.textContent = next;
-      updateQuoteAndBar();
-    }
+    function changeQty(id, delta) { const next = Math.max(0, (cart[id] || 0) + delta); cart[id] = next; const el = document.getElementById("qty-" + id); if (el) el.textContent = next; updateQuoteAndBar(); }
 
     function updateQuoteAndBar() {
       let count = 0, subtotal = 0;
@@ -980,9 +1002,13 @@
         const q = cart[m.id] || 0;
         if (q > 0) { const lineTotal = q * Number(m.price || 0); count += q; subtotal += lineTotal; rows.push(`<div class="quote-row"><span>${m.name} × ${q}</span><strong>${lineTotal.toLocaleString()} ฿</strong></div>`); }
       });
-      const deposit = Math.round(subtotal * CONFIG.depositRate);
-      const balance = Math.max(0, subtotal - deposit);
-      const pct = `${Math.round(CONFIG.depositRate * 100)}%`;
+      if (appliedCoupon) {
+        const freeText = appliedCoupon.type === "FREE_ITEM" && appliedCoupon.selectedMenu
+          ? `${appliedCoupon.selectedMenu.name} (โค้ด ${appliedCoupon.code})`
+          : `${appliedCoupon.label} (โค้ด ${appliedCoupon.code})`;
+        rows.push(`<div class="quote-row" style="color:var(--ok);font-weight:800;"><span>🎁 ${freeText}</span><span>ฟรี</span></div>`);
+      }
+      const deposit = Math.round(subtotal * CONFIG.depositRate), balance = Math.max(0, subtotal - deposit), pct = `${Math.round(CONFIG.depositRate * 100)}%`;
       document.getElementById("quote-items").innerHTML = rows.length ? rows.join("") : '<div style="color:var(--muted);text-align:center;padding:18px 0;">ยังไม่ได้เลือกเมนู</div>';
       document.getElementById("q-subtotal").textContent = `${subtotal.toLocaleString()} ฿`;
       document.getElementById("q-rate-label").textContent = pct;
@@ -992,45 +1018,146 @@
       document.getElementById("cart-count").textContent = count ? `เลือกไว้ ${count} รายการ` : "ยังไม่ได้เลือกเมนู";
       document.getElementById("cart-total").textContent = `ยอดรวม ${subtotal.toLocaleString()} ฿ • มัดจำ ${deposit.toLocaleString()} ฿`;
     }
-
     function scrollToQuote() { document.getElementById("quote-panel").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+
+    /* Reward card fan + Coupon picker */
+    function openRewardFanModal() { document.getElementById("reward-fan-modal").classList.add("open"); }
+    function closeRewardFanModal() { document.getElementById("reward-fan-modal").classList.remove("open"); }
+
+    async function claimRewardChoice(type) {
+      const phone = normalizePhoneWithZero(currentMemberPhone || document.getElementById("member-phone").value);
+      if (!phone) return;
+      const pts = getLocalMembers()[phone] || 0;
+      if (pts < CONFIG.pointsGoal) return showToast("แต้มยังไม่ครบ 10 แต้ม");
+
+      const prefix = type === "FREE_TOY" ? "CRAFT-TOY-" : "CRAFT-DRINK-";
+      const label = type === "FREE_TOY" ? `แลกของเล่น: ${CONFIG.toyRewardName}` : "ฟรีเครื่องดื่มกับอาหาร (1 รายการ)";
+      const couponCode = prefix + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+      const store = getCouponsStore();
+      store[phone] = store[phone] || [];
+      store[phone].unshift({ code: couponCode, phone, type, reward: label, used: false, createdAt: new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" }) });
+      saveCouponsStore(store);
+      setLocalPoints(phone, 0);
+      if (CONFIG.apiUrl) { try { await postApi({ action: "redeem_reward", phone, couponCode, rewardType: type, resetPoints: 0 }); } catch {} }
+
+      closeRewardFanModal();
+      renderMemberCardView(phone, 0);
+      document.getElementById("coupon-input").value = couponCode;
+      showToast(`ได้คูปอง ${couponCode} (${label}) แล้ว`);
+    }
+
+    function findCouponRecord(code, phone) {
+      const clean = String(code || "").trim().toUpperCase();
+      if (!clean) return null;
+      const store = getCouponsStore();
+      const targetPhone = normalizePhoneWithZero(phone || currentMemberPhone);
+      const pools = targetPhone && store[targetPhone] ? [store[targetPhone]] : Object.values(store);
+      for (const list of pools) {
+        const found = (list || []).find(c => c.code.toUpperCase() === clean && !c.used);
+        if (found) return found;
+      }
+      if (clean.startsWith("CRAFT-TOY-")) return { code: clean, type: "FREE_TOY", reward: `แลกของเล่น: ${CONFIG.toyRewardName}`, used: false };
+      if (clean.startsWith("CRAFT-DRINK-")) return { code: clean, type: "FREE_ITEM", reward: "ฟรีเครื่องดื่มกับอาหาร", used: false };
+      return null;
+    }
 
     function applyCouponCode() {
       const code = document.getElementById("coupon-input").value.trim().toUpperCase();
-      const phone = normalizePhoneWithZero(document.getElementById("cust-phone").value || currentMemberPhone);
+      const phone = document.getElementById("cust-phone").value;
       const note = document.getElementById("coupon-applied-note");
-      if (!code) {
-        appliedCoupon = "";
-        note.textContent = "";
+      if (!code) { appliedCoupon = null; note.textContent = ""; updateQuoteAndBar(); return; }
+
+      const rec = findCouponRecord(code, phone);
+      if (!rec) return showToast("ไม่พบโค้ดนี้หรือคูปองถูกใช้ไปแล้ว");
+
+      if (rec.type === "FREE_TOY") {
+        appliedCoupon = { code: rec.code, type: "FREE_TOY", label: CONFIG.toyRewardName, selectedMenu: null };
+        note.textContent = `ใช้โค้ด ${rec.code} • แลกของเล่น: ${CONFIG.toyRewardName} (ฟรี)`;
+        updateQuoteAndBar();
+        showToast(`แนบคูปองของเล่น ${rec.code} แล้ว`);
         return;
       }
-      const list = phone ? getCouponsForPhone(phone) : [];
-      const found = list.find(c => c.code === code && !c.used);
-      if (phone && list.length && !found) {
-        return showToast("ไม่พบโค้ดนี้หรือคูปองถูกใช้ไปแล้ว");
-      }
-      appliedCoupon = code;
-      note.textContent = `แนบคูปอง ${code} แล้ว`;
-      showToast(`แนบคูปอง ${code} กับใบเสนอราคาแล้ว`);
+
+      pendingCouponForPicker = rec;
+      draftSelectedFreeItem = (appliedCoupon && appliedCoupon.code === rec.code && appliedCoupon.selectedMenu) ? { ...appliedCoupon.selectedMenu } : null;
+      renderFreeItemPicker();
+      document.getElementById("free-item-modal").classList.add("open");
+    }
+
+    function closeFreeItemModal() {
+      document.getElementById("free-item-modal").classList.remove("open");
+      pendingCouponForPicker = null;
+      draftSelectedFreeItem = null;
+    }
+
+    function renderFreeItemPicker() {
+      const eligible = getMenuItems().filter(m => m.active !== false && m.cat !== "เซตจัดเลี้ยง" && Number(m.price || 0) < 300);
+      const grid = document.getElementById("free-picker-grid");
+      const btn = document.getElementById("confirm-free-item-btn");
+      btn.disabled = !draftSelectedFreeItem;
+
+      grid.innerHTML = eligible.map(m => {
+        const isSel = draftSelectedFreeItem && draftSelectedFreeItem.id === m.id;
+        const lockOther = Boolean(draftSelectedFreeItem) && !isSel;
+        return `
+          <div class="free-item-card ${isSel ? "selected" : ""} ${lockOther ? "locked-other" : ""}">
+            <div>
+              <img class="menu-thumb" style="height:120px;" src="${m.img}" alt="${m.name}">
+              <div class="menu-body">
+                <div class="free-tag-row">
+                  <span class="free-ribbon">FREE</span>
+                  <span class="price-strike-red">${Number(m.price).toLocaleString()} ฿</span>
+                </div>
+                <div class="menu-name">${m.name}</div>
+                <div class="menu-desc">${m.cat}</div>
+              </div>
+            </div>
+            <div style="padding:0 12px 12px;">
+              ${isSel
+                ? `<button type="button" class="btn-danger" style="width:100%;padding:7px 8px;font-size:12px;" onclick="removeDraftFreeItem()">เอาเมนูออก</button>`
+                : `<button type="button" class="btn-reward" style="width:100%;padding:7px 8px;font-size:12px;" onclick="selectDraftFreeItem('${m.id}')">เลือกเมนูนี้ (ฟรี)</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectDraftFreeItem(id) {
+      if (draftSelectedFreeItem) return showToast("ต้องกดเอาเมนูเดิมออกก่อนจึงจะเลือกเมนูอื่นได้");
+      const found = getMenuItems().find(m => m.id === id);
+      if (!found) return;
+      draftSelectedFreeItem = { id: found.id, name: found.name, price: Number(found.price || 0) };
+      renderFreeItemPicker();
+    }
+    function removeDraftFreeItem() { draftSelectedFreeItem = null; renderFreeItemPicker(); }
+
+    function confirmFreeItemSelection() {
+      if (!pendingCouponForPicker || !draftSelectedFreeItem) return;
+      appliedCoupon = {
+        code: pendingCouponForPicker.code,
+        type: "FREE_ITEM",
+        label: draftSelectedFreeItem.name,
+        selectedMenu: { ...draftSelectedFreeItem }
+      };
+      document.getElementById("coupon-applied-note").textContent =
+        `ใช้โค้ด ${appliedCoupon.code} • เลือก "${appliedCoupon.selectedMenu.name}" (ฟรี)`;
+      closeFreeItemModal();
+      updateQuoteAndBar();
+      showToast(`ยืนยันใช้โค้ด ${appliedCoupon.code} แล้ว`);
     }
 
     function crc16(data) {
       let crc = 0xFFFF;
-      for (let i = 0; i < data.length; i++) {
-        crc ^= data.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
-      }
+      for (let i = 0; i < data.length; i++) { crc ^= data.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF; }
       return crc.toString(16).toUpperCase().padStart(4, "0");
     }
     function generatePromptPayPayload(id, amount) {
       const cleanId = String(id || "").replace(/[^0-9]/g, "");
-      const target = cleanId.length === 10
-        ? "01" + String(("0066" + cleanId.slice(1)).length).padStart(2, "0") + "0066" + cleanId.slice(1)
-        : "02" + String(cleanId.length).padStart(2, "0") + cleanId;
-      const merchant = "0016A000000677010111" + target;
-      const amtStr = Number(amount).toFixed(2);
-      const payload = "000201010212" + "29" + String(merchant.length).padStart(2, "0") + merchant +
-        "5802TH5303764" + "54" + String(amtStr.length).padStart(2, "0") + amtStr + "6304";
+      const target = cleanId.length === 10 ? "01" + String(("0066" + cleanId.slice(1)).length).padStart(2, "0") + "0066" + cleanId.slice(1) : "02" + String(cleanId.length).padStart(2, "0") + cleanId;
+      const merchant = "0016A000000677010111" + target, amtStr = Number(amount).toFixed(2);
+      const payload = "000201010212" + "29" + String(merchant.length).padStart(2, "0") + merchant + "5802TH5303764" + "54" + String(amtStr.length).padStart(2, "0") + amtStr + "6304";
       return payload + crc16(payload);
     }
 
@@ -1040,13 +1167,9 @@
     function computeEffectiveStatus(order) {
       if (order.status === "READY" || order.status === "COMPLETED") return order.status;
       if (order.manualOverride) return order.status || "PREPARING";
-      if (order.pickupIso) {
-        const targetMs = new Date(order.pickupIso).getTime();
-        if (!Number.isNaN(targetMs) && Date.now() < targetMs) return "SCHEDULED";
-      }
+      if (order.pickupIso) { const targetMs = new Date(order.pickupIso).getTime(); if (!Number.isNaN(targetMs) && Date.now() < targetMs) return "SCHEDULED"; }
       return order.status || "PREPARING";
     }
-
     async function postApi(payload) {
       if (!CONFIG.apiUrl) return null;
       const res = await fetch(CONFIG.apiUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
@@ -1058,61 +1181,71 @@
       const name = document.getElementById("cust-name").value.trim();
       const phone = normalizePhoneWithZero(document.getElementById("cust-phone").value);
       const pickupIso = document.getElementById("pickup-datetime").value;
-      const typedCoupon = document.getElementById("coupon-input").value.trim().toUpperCase();
-      const couponToUse = appliedCoupon || typedCoupon;
 
-      const lines = [];
+      const lines = [], paidSummaryLines = [];
       let subtotal = 0;
       getMenuItems().forEach(m => {
         const q = cart[m.id] || 0;
-        if (q > 0) { lines.push(`${m.name} x${q}`); subtotal += q * Number(m.price || 0); }
+        if (q > 0) {
+          const lineTotal = q * Number(m.price || 0);
+          lines.push(`${m.name} x${q}`);
+          paidSummaryLines.push(`- ${m.name} x${q} (${lineTotal.toLocaleString()} บาท)`);
+          subtotal += lineTotal;
+        }
       });
-      if (!subtotal) return showToast("กรุณาเลือกเมนูอย่างน้อย 1 รายการ");
+
+      const couponObj = appliedCoupon;
+      if (!subtotal && !couponObj) return showToast("กรุณาเลือกเมนูหรือใช้คูปองแลกรางวัลก่อน");
       if (!name || phone.length < 10) return showToast("กรุณากรอกชื่อและเบอร์โทรให้ครบ");
 
-      const deposit = Math.round(subtotal * CONFIG.depositRate);
-      const balance = subtotal - deposit;
+      const deposit = Math.round(subtotal * CONFIG.depositRate), balance = subtotal - deposit;
       const quoteNo = "QT-" + Date.now().toString().slice(-6);
       document.getElementById("quote-no").textContent = quoteNo;
-
       const pickupLabel = pickupIso ? new Date(pickupIso).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }) : "รับทันที";
       const isFuture = pickupIso && new Date(pickupIso).getTime() > Date.now();
 
+      const rewardLines = [];
+      if (couponObj) {
+        if (couponObj.type === "FREE_ITEM" && couponObj.selectedMenu) {
+          rewardLines.push(`- [คูปองเลขที่ ${couponObj.code}] เลือกเมนู: ${couponObj.selectedMenu.name} -> ฟรี (ราคาปกติ ${couponObj.selectedMenu.price} บาท)`);
+          lines.push(`[ฟรี] ${couponObj.selectedMenu.name} (${couponObj.code})`);
+        } else {
+          rewardLines.push(`- [คูปองเลขที่ ${couponObj.code}] แลกของเล่น: ${CONFIG.toyRewardName} -> ฟรี`);
+          lines.push(`[ฟรี] ${CONFIG.toyRewardName} (${couponObj.code})`);
+        }
+      }
+
       const newOrder = {
         code: quoteNo, customerName: name, phone, items: lines, subtotal, deposit, balance,
-        couponCode: couponToUse, pickupIso, pickupLabel, status: isFuture ? "SCHEDULED" : "PREPARING",
+        couponCode: couponObj ? couponObj.code : "",
+        couponDetail: couponObj ? (couponObj.type === "FREE_ITEM" && couponObj.selectedMenu ? `${couponObj.selectedMenu.name} (ฟรี)` : `${CONFIG.toyRewardName} (ฟรี)`) : "",
+        pickupIso, pickupLabel, status: isFuture ? "SCHEDULED" : "PREPARING",
         manualOverride: false, depositPaid: false, createdAt: new Date().toISOString()
       };
 
-      const orders = getOrders();
-      orders.unshift(newOrder);
-      saveOrders(orders);
-      rememberMyCode(quoteNo);
-      document.getElementById("track-query").value = quoteNo;
-      saveLocalPoints(phone, 1);
+      const orders = getOrders(); orders.unshift(newOrder); saveOrders(orders); rememberMyCode(quoteNo);
+      document.getElementById("track-query").value = quoteNo; saveLocalPoints(phone, 1);
 
-      if (couponToUse) {
-        const key = normalizePhoneWithZero(phone);
+      if (couponObj) {
         const store = getCouponsStore();
-        if (store[key]) {
-          store[key] = store[key].map(c => c.code === couponToUse ? { ...c, used: true } : c);
-          saveCouponsStore(store);
-          renderCoupons(key);
-        }
-        appliedCoupon = "";
+        Object.keys(store).forEach(k => { store[k] = (store[k] || []).map(c => c.code === couponObj.code ? { ...c, used: true } : c); });
+        saveCouponsStore(store);
+        if (currentMemberPhone) renderCoupons(currentMemberPhone);
+        appliedCoupon = null;
         document.getElementById("coupon-input").value = "";
         document.getElementById("coupon-applied-note").textContent = "";
+        updateQuoteAndBar();
       }
 
       const quoteLines = [
         `ใบเสนอราคา ${quoteNo} — ${CONFIG.shopName}`,
-        ...lines.map(l => `- ${l}`),
-        couponToUse ? `คูปองแลกรางวัล: ${couponToUse}` : null,
-        `ยอดรวม: ${subtotal.toLocaleString()} บาท`,
-        `มัดจำ (${Math.round(CONFIG.depositRate * 100)}%): ${deposit.toLocaleString()} บาท`,
-        `คงเหลือวันรับของ: ${balance.toLocaleString()} บาท`,
-        `ลูกค้า: ${name} (${phone})`,
-        `เวลารับ: ${pickupLabel}`
+        `ลูกค้า: ${name} (${phone}) | เวลารับ: ${pickupLabel}`,
+        paidSummaryLines.length ? "รายการคิดราคา:\n" + paidSummaryLines.join("\n") : null,
+        rewardLines.length ? "รายการแลกคูปองส่วนลด (ฟรี):\n" + rewardLines.join("\n") : null,
+        `ยอดรวมค่าสินค้า: ${subtotal.toLocaleString()} บาท`,
+        `ยอดมัดจำ (${Math.round(CONFIG.depositRate * 100)}%): ${deposit.toLocaleString()} บาท`,
+        `ยอดคงเหลือวันรับของ: ${balance.toLocaleString()} บาท`,
+        `แนบสลิปมัดจำเพื่อยืนยันคิวครับ`
       ].filter(Boolean);
       lastQuoteText = quoteLines.join("\n");
 
@@ -1125,13 +1258,10 @@
       if (CONFIG.apiUrl) {
         try { await postApi({ action: "create_order", order: { ...newOrder, pointsEarned: 1 } }); showToast(`บันทึก & ซิงก์คิว ${quoteNo} แล้ว`); }
         catch { showToast(`บันทึกคิว ${quoteNo} ในเครื่องแล้ว (รอซิงก์ชีต)`); }
-      } else { showToast(`บันทึกออเดอร์ ${quoteNo} แล้ว`); }
+      } else showToast(`บันทึกออเดอร์ ${quoteNo} แล้ว`);
     }
 
-    function copyQuote() {
-      if (!lastQuoteText) return;
-      navigator.clipboard.writeText(lastQuoteText).then(() => showToast("คัดลอกใบเสนอราคาแล้ว"));
-    }
+    function copyQuote() { if (!lastQuoteText) return; navigator.clipboard.writeText(lastQuoteText).then(() => showToast("คัดลอกใบเสนอราคาแล้ว")); }
 
     function lookupMyOrder() {
       setTrackAlert(false);
@@ -1146,23 +1276,12 @@
       audioUnlocked = true;
       const pinInput = document.getElementById("merchant-pin");
       if (merchantUnlocked) {
-        merchantUnlocked = false;
-        pinInput.value = "";
-        stopMerchantAlarmLoop();
-        updateMerchantLockUI();
-        renderMenuAdminList();
-        renderAllOrders();
-        showToast("ล็อกหน้าจอแม่ค้าแล้ว");
-        return;
+        merchantUnlocked = false; pinInput.value = ""; stopMerchantAlarmLoop();
+        updateMerchantLockUI(); renderMenuAdminList(); renderAllOrders(); showToast("ล็อกหน้าจอแม่ค้าแล้ว"); return;
       }
-      const pin = pinInput.value.trim();
-      if (pin !== CONFIG.merchantPin) return showToast("PIN ร้านค้าไม่ถูกต้อง");
-      merchantUnlocked = true;
-      merchantAlarmSnoozed = false;
-      updateMerchantLockUI();
-      showToast("ปลดล็อกหน้าจอแม่ค้าแล้ว");
-      renderMenuAdminList();
-      syncAndRenderOrders(true);
+      if (pinInput.value.trim() !== CONFIG.merchantPin) return showToast("PIN ร้านค้าไม่ถูกต้อง");
+      merchantUnlocked = true; merchantAlarmSnoozed = false;
+      updateMerchantLockUI(); showToast("ปลดล็อกหน้าจอแม่ค้าแล้ว"); renderMenuAdminList(); syncAndRenderOrders(true);
     }
 
     async function setOrderStatus(code, nextStatus) {
@@ -1178,11 +1297,9 @@
     }
 
     async function toggleDepositPaid(code) {
-      audioUnlocked = true;
-      if (!requireMerchantAuth()) return;
+      audioUnlocked = true; if (!requireMerchantAuth()) return;
       const pin = document.getElementById("merchant-pin").value.trim() || CONFIG.merchantPin;
-      const current = getOrders().find(o => o.code === code);
-      const nextPaid = !(current && current.depositPaid);
+      const current = getOrders().find(o => o.code === code), nextPaid = !(current && current.depositPaid);
       const orders = getOrders().map(o => o.code === code ? { ...o, depositPaid: nextPaid } : o);
       saveOrders(orders); renderAllOrders();
       if (CONFIG.apiUrl) {
@@ -1198,12 +1315,11 @@
           const res = await fetch(`${CONFIG.apiUrl}?action=list_orders&_t=${Date.now()}`, { cache: "no-store" });
           const data = await res.json();
           if (data && data.ok && Array.isArray(data.orders)) {
-            saveOrders(data.orders);
-            notifyCustomerStatusChanges(data.orders);
+            saveOrders(data.orders); notifyCustomerStatusChanges(data.orders);
             if (showNotice) showToast("ซิงก์คิวล่าสุดจากชีตแล้ว");
           }
         } catch { if (showNotice) showToast("แสดงคิวล่าสุดจากเครื่อง"); }
-      } else { notifyCustomerStatusChanges(getOrders()); }
+      } else notifyCustomerStatusChanges(getOrders());
       renderAllOrders();
     }
 
@@ -1211,17 +1327,13 @@
       const custBox = document.getElementById("customer-orders-list");
       const q = (explicitQuery || document.getElementById("track-query").value || "").trim().toLowerCase();
       const myCodes = new Set(getMyCodes());
-      let mine = [];
-      if (q) {
-        const cleanDigits = q.replace(/[^0-9]/g, "");
-        mine = orders.filter(o => o.code.toLowerCase().includes(q) || (cleanDigits.length >= 6 && String(o.phone || "").includes(cleanDigits)));
-      } else { mine = orders.filter(o => myCodes.has(o.code)); }
+      let mine = q
+        ? orders.filter(o => o.code.toLowerCase().includes(q) || (q.replace(/[^0-9]/g, "").length >= 6 && String(o.phone || "").includes(q.replace(/[^0-9]/g, ""))))
+        : orders.filter(o => myCodes.has(o.code));
 
       if (!mine.length) { custBox.innerHTML = '<div style="color:var(--muted);padding:16px 0;">ไม่พบออเดอร์ของคุณ — กรอกเลขคิวหรือเบอร์โทรด้านบนเพื่อค้นหา</div>'; return; }
       custBox.innerHTML = mine.map(o => {
-        const eff = computeEffectiveStatus(o);
-        const meta = STATUS_META[eff] || STATUS_META.PREPARING;
-        const paid = Boolean(o.depositPaid);
+        const eff = computeEffectiveStatus(o), meta = STATUS_META[eff] || STATUS_META.PREPARING, paid = Boolean(o.depositPaid);
         return `
           <article class="order-item-card">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
@@ -1238,7 +1350,7 @@
                 <div style="color:var(--muted);">เวลารับ: ${o.pickupLabel}</div>
               </div>
             </div>
-            <div style="font-size:13px;">${(o.items || []).join(", ")}${o.couponCode ? ` • คูปอง ${o.couponCode}` : ""}</div>
+            <div style="font-size:13px;">${(o.items || []).join(", ")}</div>
             <div style="font-size:12px;color:var(--muted);">มัดจำ ${Number(o.deposit || 0).toLocaleString()} ฿ • คงเหลือ ${Number(o.balance || 0).toLocaleString()} ฿</div>
           </article>
         `;
@@ -1248,18 +1360,11 @@
     function renderMerchantViews(orders) {
       const merchBox = document.getElementById("merchant-orders-list");
       updateMerchantAlarmLoop(orders);
-      if (!merchantUnlocked) {
-        merchBox.innerHTML = '<div style="color:var(--muted);padding:16px 0;">กรอก PIN ร้านค้าแล้วกดปลดล็อกเพื่อจัดการออเดอร์</div>';
-        document.getElementById("report-tbody").innerHTML = "";
-        return;
-      }
+      if (!merchantUnlocked) { merchBox.innerHTML = '<div style="color:var(--muted);padding:16px 0;">กรอก PIN ร้านค้าแล้วกดปลดล็อกเพื่อจัดการออเดอร์</div>'; document.getElementById("report-tbody").innerHTML = ""; return; }
       const activeOrders = orders.filter(o => computeEffectiveStatus(o) !== "COMPLETED");
       const completedOrders = orders.filter(o => computeEffectiveStatus(o) === "COMPLETED");
-
       merchBox.innerHTML = activeOrders.length ? activeOrders.map(o => {
-        const eff = computeEffectiveStatus(o);
-        const meta = STATUS_META[eff] || STATUS_META.PREPARING;
-        const paid = Boolean(o.depositPaid);
+        const eff = computeEffectiveStatus(o), meta = STATUS_META[eff] || STATUS_META.PREPARING, paid = Boolean(o.depositPaid);
         return `
           <article class="order-item-card ${!paid ? "unpaid-alert" : ""}">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
@@ -1269,11 +1374,9 @@
                 <span class="status-badge ${meta.cls}">${meta.label}</span>
               </div>
             </div>
-            <div style="font-size:13px;">${(o.items || []).join(", ")} • นัดรับ: ${o.pickupLabel}${o.couponCode ? ` • คูปอง ${o.couponCode}` : ""}</div>
+            <div style="font-size:13px;">${(o.items || []).join(", ")} • นัดรับ: ${o.pickupLabel}</div>
             <div style="font-size:12px;color:var(--muted);">มัดจำ ${Number(o.deposit || 0).toLocaleString()} ฿ • คงเหลือ ${Number(o.balance || 0).toLocaleString()} ฿</div>
-            <button type="button" class="btn-paid ${paid ? "is-paid" : ""}" onclick="toggleDepositPaid('${o.code}')">
-              ${paid ? "✓ ยืนยันรับมัดจำแล้ว (กดเพื่อยกเลิก)" : "🔔 ยืนยันรับมัดจำแล้ว (หยุดเสียงเตือน)"}
-            </button>
+            <button type="button" class="btn-paid ${paid ? "is-paid" : ""}" onclick="toggleDepositPaid('${o.code}')">${paid ? "✓ ยืนยันรับมัดจำแล้ว (กดเพื่อยกเลิก)" : "🔔 ยืนยันรับมัดจำแล้ว (หยุดเสียงเตือน)"}</button>
             <div class="grab-actions">
               <button type="button" class="btn-soft ${eff === "SCHEDULED" ? "active-status" : ""}" onclick="setOrderStatus('${o.code}','SCHEDULED')">รอดำเนินการ</button>
               <button type="button" class="btn-soft ${eff === "PREPARING" ? "active-status" : ""}" onclick="setOrderStatus('${o.code}','PREPARING')">รับออเดอร์ / กำลังทำ</button>
@@ -1284,24 +1387,12 @@
         `;
       }).join("") : '<div style="color:var(--muted);padding:16px 0;">ไม่มีคิวที่กำลังทำ</div>';
 
-      const sumSub = completedOrders.reduce((s, o) => s + Number(o.subtotal || 0), 0);
-      const sumDep = completedOrders.reduce((s, o) => s + Number(o.deposit || 0), 0);
-      const sumBal = completedOrders.reduce((s, o) => s + Number(o.balance || 0), 0);
+      const sumSub = completedOrders.reduce((s, o) => s + Number(o.subtotal || 0), 0), sumDep = completedOrders.reduce((s, o) => s + Number(o.deposit || 0), 0), sumBal = completedOrders.reduce((s, o) => s + Number(o.balance || 0), 0);
       document.getElementById("kpi-count").textContent = completedOrders.length;
       document.getElementById("kpi-subtotal").textContent = `${sumSub.toLocaleString()} ฿`;
       document.getElementById("kpi-deposit").textContent = `${sumDep.toLocaleString()} ฿`;
       document.getElementById("kpi-balance").textContent = `${sumBal.toLocaleString()} ฿`;
-
-      document.getElementById("report-tbody").innerHTML = completedOrders.length ? completedOrders.map(o => `
-        <tr>
-          <td><strong>${o.code}</strong></td>
-          <td>${o.customerName} (${o.phone})</td>
-          <td>${(o.items || []).join(", ")}${o.couponCode ? ` [${o.couponCode}]` : ""}</td>
-          <td>${o.pickupLabel}</td>
-          <td>${Number(o.deposit || 0).toLocaleString()} ฿</td>
-          <td><strong>${Number(o.subtotal || 0).toLocaleString()} ฿</strong></td>
-        </tr>
-      `).join("") : '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ยังไม่มีออเดอร์ที่เสร็จสมบูรณ์</td></tr>';
+      document.getElementById("report-tbody").innerHTML = completedOrders.length ? completedOrders.map(o => `<tr><td><strong>${o.code}</strong></td><td>${o.customerName} (${o.phone})</td><td>${(o.items || []).join(", ")}</td><td>${o.pickupLabel}</td><td>${Number(o.deposit || 0).toLocaleString()} ฿</td><td><strong>${Number(o.subtotal || 0).toLocaleString()} ฿</strong></td></tr>`).join("") : '<tr><td colspan="6" style="color:var(--muted);text-align:center;">ยังไม่มีออเดอร์ที่เสร็จสมบูรณ์</td></tr>';
     }
 
     function exportCompletedCsv() {
@@ -1309,8 +1400,7 @@
       if (!completed.length) return showToast("ยังไม่มีออเดอร์เสร็จแล้วสำหรับส่งออก");
       const headers = ["code", "customerName", "phone", "couponCode", "items", "pickupLabel", "deposit", "balance", "subtotal"];
       const rows = completed.map(o => [o.code, o.customerName, o.phone, o.couponCode || "", `"${(o.items || []).join("; ")}"`, `"${o.pickupLabel}"`, o.deposit, o.balance, o.subtotal].join(","));
-      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `craft-table-report-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
       showToast("ดาวน์โหลดรีพอร์ต CSV แล้ว");
     }
@@ -1318,36 +1408,17 @@
     function renderAllOrders() { const orders = getOrders(); renderCustomerOrders(orders); renderMerchantViews(orders); }
 
     function getLocalMembers() { try { return JSON.parse(localStorage.getItem(MEMBERS_KEY) || "{}"); } catch { return {}; } }
-    function setLocalPoints(phone, val) {
-      const key = normalizePhoneWithZero(phone);
-      const all = getLocalMembers();
-      all[key] = Math.max(0, Number(val || 0));
-      localStorage.setItem(MEMBERS_KEY, JSON.stringify(all));
-      return all[key];
-    }
-    function saveLocalPoints(phone, delta) {
-      const key = normalizePhoneWithZero(phone);
-      return setLocalPoints(key, (getLocalMembers()[key] || 0) + delta);
-    }
+    function setLocalPoints(phone, val) { const key = normalizePhoneWithZero(phone), all = getLocalMembers(); all[key] = Math.max(0, Number(val || 0)); localStorage.setItem(MEMBERS_KEY, JSON.stringify(all)); return all[key]; }
+    function saveLocalPoints(phone, delta) { const key = normalizePhoneWithZero(phone); return setLocalPoints(key, (getLocalMembers()[key] || 0) + delta); }
 
     function getCouponsStore() { try { return JSON.parse(localStorage.getItem(COUPONS_KEY) || "{}"); } catch { return {}; } }
     function saveCouponsStore(store) { localStorage.setItem(COUPONS_KEY, JSON.stringify(store)); }
-    function getCouponsForPhone(phone) {
-      const key = normalizePhoneWithZero(phone);
-      return (getCouponsStore()[key] || []);
-    }
+    function getCouponsForPhone(phone) { return (getCouponsStore()[normalizePhoneWithZero(phone)] || []); }
 
     function renderCoupons(phone) {
-      const list = getCouponsForPhone(phone);
-      const box = document.getElementById("coupon-list");
-      const lbl = document.getElementById("coupon-count-label");
-      const unusedCount = list.filter(c => !c.used).length;
-      lbl.textContent = `${unusedCount} ใบพร้อมใช้ / ทั้งหมด ${list.length} ใบ`;
-
-      if (!list.length) {
-        box.innerHTML = '<div style="color:var(--muted);font-size:13px;">ยังไม่มีคูปอง — สะสมครบ 10 แต้มแล้วกดแลกรางวัล</div>';
-        return;
-      }
+      const list = getCouponsForPhone(phone), box = document.getElementById("coupon-list"), lbl = document.getElementById("coupon-count-label");
+      lbl.textContent = `${list.filter(c => !c.used).length} ใบพร้อมใช้ / ทั้งหมด ${list.length} ใบ`;
+      if (!list.length) { box.innerHTML = '<div style="color:var(--muted);font-size:13px;">ยังไม่มีคูปอง — สะสมครบ 10 แต้มแล้วกดแลกรางวัล</div>'; return; }
       box.innerHTML = list.map(c => `
         <div class="coupon-card ${c.used ? "used" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -1358,113 +1429,53 @@
           <div style="font-size:11px;color:var(--muted);">เบอร์ ${c.phone} • ${c.createdAt}</div>
           <div style="display:flex;gap:6px;margin-top:4px;">
             <button type="button" class="btn-soft" style="flex:1;padding:6px 8px;font-size:12px;" onclick="copyCoupon('${c.code}')">คัดลอก</button>
-            ${!c.used ? `<button type="button" class="btn-dark" style="flex:1;padding:6px 8px;font-size:12px;" onclick="markCouponUsed('${c.phone}','${c.code}')">ใช้คูปอง</button>` : ""}
+            ${!c.used ? `<button type="button" class="btn-dark" style="flex:1;padding:6px 8px;font-size:12px;" onclick="useCouponToOrder('${c.code}')">นำไปใช้</button>` : ""}
           </div>
         </div>
       `).join("");
     }
-
     function copyCoupon(code) { navigator.clipboard.writeText(code).then(() => showToast(`คัดลอกคูปอง ${code} แล้ว`)); }
-    function markCouponUsed(phone, code) {
-      const key = normalizePhoneWithZero(phone);
-      const store = getCouponsStore();
-      store[key] = (store[key] || []).map(c => c.code === code ? { ...c, used: true } : c);
-      saveCouponsStore(store);
-      renderCoupons(key);
-      showToast(`ทำเครื่องหมายใช้คูปอง ${code} แล้ว`);
+    function useCouponToOrder(code) {
+      document.getElementById("coupon-input").value = code;
+      if (currentMemberPhone) document.getElementById("cust-phone").value = currentMemberPhone;
+      switchMode("order", document.querySelector(".mode-btn"));
+      applyCouponCode();
     }
 
     function renderMemberCardView(phone, pts) {
-      const normalized = normalizePhoneWithZero(phone);
-      currentMemberPhone = normalized;
-      document.getElementById("member-phone").value = normalized;
-      document.getElementById("member-card").style.display = "block";
-      document.getElementById("m-title").textContent = `เบอร์ ${normalized}`;
-      document.getElementById("m-points-text").textContent = `${pts} / ${CONFIG.pointsGoal} แต้ม`;
-
-      const isComplete = pts >= CONFIG.pointsGoal;
-      document.getElementById("reward-complete-banner").classList.toggle("show", isComplete);
-
-      let html = "";
-      for (let i = 1; i <= CONFIG.pointsGoal; i++) {
-        html += `<div class="stamp ${i <= pts ? "filled" : ""}">${i <= pts ? "✓" : i}</div>`;
-      }
-      document.getElementById("stamps-grid").innerHTML = html;
-      document.getElementById("member-qr").innerHTML = "";
+      const normalized = normalizePhoneWithZero(phone); currentMemberPhone = normalized;
+      document.getElementById("member-phone").value = normalized; document.getElementById("member-card").style.display = "block";
+      document.getElementById("m-title").textContent = `เบอร์ ${normalized}`; document.getElementById("m-points-text").textContent = `${pts} / ${CONFIG.pointsGoal} แต้ม`;
+      document.getElementById("reward-complete-banner").classList.toggle("show", pts >= CONFIG.pointsGoal);
+      let html = ""; for (let i = 1; i <= CONFIG.pointsGoal; i++) html += `<div class="stamp ${i <= pts ? "filled" : ""}">${i <= pts ? "✓" : i}</div>`;
+      document.getElementById("stamps-grid").innerHTML = html; document.getElementById("member-qr").innerHTML = "";
       new QRCode(document.getElementById("member-qr"), { text: `LOYALTY:${normalized}`, width: 144, height: 144 });
       renderCoupons(normalized);
     }
 
     async function checkPoints() {
-      const phone = normalizePhoneWithZero(document.getElementById("member-phone").value);
-      const sheetPhone = stripLeadingZero(phone);
+      const phone = normalizePhoneWithZero(document.getElementById("member-phone").value), sheetPhone = stripLeadingZero(phone);
       if (phone.length < 10) return showToast("กรุณากรอกเบอร์โทรให้ถูกต้อง");
       let pts = getLocalMembers()[phone] || 0;
       if (CONFIG.apiUrl) {
         try {
           let res = await fetch(`${CONFIG.apiUrl}?action=member&phone=${encodeURIComponent(phone)}&_t=${Date.now()}`, { cache: "no-store" });
           let data = await res.json();
-          if (data && data.ok && data.member && Number(data.member.points || 0) > 0) {
-            pts = Number(data.member.points);
-          } else {
-            res = await fetch(`${CONFIG.apiUrl}?action=member&phone=${encodeURIComponent(sheetPhone)}&_t=${Date.now()}`, { cache: "no-store" });
-            data = await res.json();
-            if (data && data.ok && data.member) pts = Number(data.member.points || 0);
-          }
+          if (data && data.ok && data.member && Number(data.member.points || 0) > 0) pts = Number(data.member.points);
+          else { res = await fetch(`${CONFIG.apiUrl}?action=member&phone=${encodeURIComponent(sheetPhone)}&_t=${Date.now()}`, { cache: "no-store" }); data = await res.json(); if (data && data.ok && data.member) pts = Number(data.member.points || 0); }
           setLocalPoints(phone, pts);
         } catch {}
       }
       renderMemberCardView(phone, pts);
     }
 
-    async function redeemRewardCoupon() {
-      const phone = normalizePhoneWithZero(currentMemberPhone || document.getElementById("member-phone").value);
-      if (!phone) return;
-      const pts = getLocalMembers()[phone] || 0;
-      if (pts < CONFIG.pointsGoal) return showToast("แต้มยังไม่ครบ 10 ดวง");
-
-      const couponCode = "CRAFT-FREE-" + Math.random().toString(36).substring(2, 6).toUpperCase();
-      const store = getCouponsStore();
-      store[phone] = store[phone] || [];
-      store[phone].unshift({
-        code: couponCode,
-        phone,
-        reward: CONFIG.rewardLabel,
-        used: false,
-        createdAt: new Date().toLocaleString("th-TH", { dateStyle: "short", timeStyle: "short" })
-      });
-      saveCouponsStore(store);
-
-      setLocalPoints(phone, 0);
-      if (CONFIG.apiUrl) {
-        try { await postApi({ action: "redeem_reward", phone, couponCode, resetPoints: 0 }); } catch {}
-      }
-      renderMemberCardView(phone, 0);
-      showToast(`แลกรางวัลสำเร็จ! ได้คูปอง ${couponCode} และรีเซ็ตแต้มแล้ว`);
-    }
-
-    const dtInput = document.getElementById("pickup-datetime");
-    const initDt = new Date(Date.now() + 30 * 60 * 1000);
-    initDt.setMinutes(initDt.getMinutes() - initDt.getTimezoneOffset());
-    dtInput.value = initDt.toISOString().slice(0, 16);
-
-    const savedCodes = getMyCodes();
-    if (savedCodes.length) document.getElementById("track-query").value = savedCodes[0];
-
-    document.getElementById("brand-logo").src = CONFIG.logoUrl;
-    document.getElementById("banner-img").src = CONFIG.bannerUrl;
-    document.getElementById("banner-sub").textContent = CONFIG.tagline;
-    renderCategories();
-    renderMenuGrid();
-    updateQuoteAndBar();
-    updateMerchantLockUI();
-    syncAndRenderOrders(false);
-
+    const dtInput = document.getElementById("pickup-datetime"), initDt = new Date(Date.now() + 30 * 60 * 1000);
+    initDt.setMinutes(initDt.getMinutes() - initDt.getTimezoneOffset()); dtInput.value = initDt.toISOString().slice(0, 16);
+    const savedCodes = getMyCodes(); if (savedCodes.length) document.getElementById("track-query").value = savedCodes[0];
+    document.getElementById("brand-logo").src = CONFIG.logoUrl; document.getElementById("banner-img").src = CONFIG.bannerUrl; document.getElementById("banner-sub").textContent = CONFIG.tagline;
+    renderCategories(); renderMenuGrid(); updateQuoteAndBar(); updateMerchantLockUI(); syncAndRenderOrders(false);
     if (new URLSearchParams(location.search).get("mode") === "merchant") openMerchantMode();
-
-    setInterval(() => {
-      syncAndRenderOrders(false);
-    }, 15000);
+    setInterval(() => syncAndRenderOrders(false), 15000);
   </script>
 </body>
 </html>
